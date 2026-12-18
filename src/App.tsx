@@ -1,967 +1,759 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { QualificationModal } from './components/QualificationModal';
-import {
-  ArrowRight,
-  CheckCircle2,
-  Users,
-  User,
-  Phone,
-  Smile,
-  Mic,
-  Target,
-  LayoutTemplate,
-  Rocket,
-  Zap,
-  MousePointerClick,
-  Smartphone,
-  ShieldCheck,
-  PanelTop,
-  Briefcase,
-  Layers,
-  Search,
-  MessageCircle,
-  Lightbulb,
-  Crosshair,
-  Presentation,
-  TrendingUp,
-  ChevronDown,
-  Megaphone,
-  Star,
-  MapPin,
-  Link,
-} from 'lucide-react';
-
-const waLink =
-  'https://wa.me/5562999465725?text=Ol%C3%A1%2C%20quero%20criar%20uma%20landing%20page%20para%20minha%20oferta.';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { QualificationModal, SERVICE_LABELS } from './components/QualificationModal';
+import { ArrowRight, ArrowDown, Check, X as XIcon, MessageCircle } from 'lucide-react';
 
 const images = {
-  comoFunciona: '/images/comoFunciona.webp',
-  mosaico: '/images/mosaico.webp',
-  paginaQualificacao: '/images/paginaQualificacao.webp',
+  flavio: '/images/flavio.webp',
   prof1: '/images/prof1.webp',
   prof2: '/images/prof2.webp',
   prof3: '/images/prof3.webp',
   prof4: '/images/prof4.webp',
-  dacoraBg: '/images/dacoraBg.webp',
   avatarFernanda: '/images/avatarFernanda.webp',
   avatarSuzana: '/images/avatarSuzana.webp',
   avatarNathalia: '/images/avatarNathalia.webp',
   avatarKaryne: '/images/avatarKaryne.webp',
 };
 
-const FadeIn = ({
-  children,
-  delay = 0,
-  className = '',
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-}) => {
+/* ---------- peças básicas ---------- */
+
+const FadeIn = ({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string; key?: React.Key }) => {
   const reduceMotion = useReducedMotion();
   return (
-  <motion.div
-    initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: '-50px' }}
-    transition={{ duration: 0.6, delay, ease: 'easeOut' }}
-    className={className}
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.5, delay, ease: 'easeOut' }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/* Título que entra como carimbo (escala 1,06 → 1). */
+const Stamp = ({ children, className = '', as = 'h2' }: { children: React.ReactNode; className?: string; as?: 'h1' | 'h2' }) => {
+  const reduceMotion = useReducedMotion();
+  const Tag = as === 'h1' ? motion.h1 : motion.h2;
+  return (
+    <Tag
+      initial={reduceMotion ? false : { opacity: 0, scale: 1.06 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+      className={`titulo origin-left ${className}`}
+    >
+      {children}
+    </Tag>
+  );
+};
+
+const Pill = ({ children, tone = 'dark' }: { children: React.ReactNode; tone?: 'dark' | 'light' }) => (
+  <span
+    className={`rotulo inline-flex items-center rounded-full px-3.5 py-1.5 text-[12px] md:text-[13px] ${
+      tone === 'dark' ? 'bg-white/14 text-white' : 'bg-ink text-white'
+    }`}
+    style={tone === 'dark' ? { backgroundColor: 'rgba(255,255,255,0.14)' } : undefined}
   >
     {children}
-  </motion.div>
+  </span>
+);
+
+const Signature = ({ dotClass = 'bg-sun', className = '' }: { dotClass?: string; className?: string }) => (
+  <span className={`font-mono font-medium lowercase inline-flex items-center gap-2 ${className}`}>
+    <span className={`inline-block w-2.5 h-2.5 rounded-full ${dotClass}`} aria-hidden="true" />
+    flávio corá
+  </span>
+);
+
+const CtaButton = ({
+  children,
+  onClick,
+  variant = 'sun',
+  className = '',
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  variant?: 'sun' | 'ink' | 'ghost-dark' | 'ghost-light';
+  className?: string;
+}) => {
+  const styles = {
+    sun: 'bg-sun text-ink hover:bg-white',
+    ink: 'bg-ink text-white hover:bg-ink-2',
+    'ghost-dark': 'bg-transparent text-white border-2 border-white/40 hover:border-white',
+    'ghost-light': 'bg-transparent text-ink border-2 border-ink hover:bg-ink hover:text-white',
+  }[variant];
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-2 font-semibold text-[16px] px-7 py-4 rounded-[10px] transition-colors duration-200 active:translate-y-px ${styles} ${className}`}
+    >
+      {children}
+    </button>
   );
 };
 
-const Section = ({
-  children,
-  className = '',
-  id,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  id?: string;
-}) => (
-  <section id={id} className={`py-20 md:py-32 px-6 scroll-mt-24 ${className}`}>
-    <div className="max-w-6xl mx-auto">{children}</div>
-  </section>
-);
+/* ---------- momento espetáculo: o filtro sendo respondido ---------- */
 
-const Button = ({
-  href,
-  children,
-  variant = 'primary',
-  className = '',
-  onClick,
-}: {
-  href: string;
-  children: React.ReactNode;
-  variant?: 'primary' | 'secondary';
-  className?: string;
-  onClick?: () => void;
-}) => {
-  const baseStyle =
-    'inline-flex items-center justify-center font-bold rounded-[14px] transition-all duration-300 px-8 py-4 text-[16px]';
-  const primaryStyle =
-    'bg-terracotta text-white shadow-md shadow-terracotta/20 hover:bg-caramel hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0';
-  const secondaryStyle =
-    'bg-transparent border-2 border-sand-400 text-terracotta hover:bg-sand-400/20 active:bg-sand-400/40';
+const demoSteps = [
+  { q: 'O que você procura?', options: ['Limpeza de pele', 'Avaliação', 'Só olhando preços'], pick: 1 },
+  { q: 'Para quando?', options: ['Esta semana', 'Este mês', 'Ainda não sei'], pick: 0 },
+  { q: 'Em qual região?', options: ['Centro', 'Zona Sul', 'Outra cidade'], pick: 1 },
+];
+const TICKS_PER_STEP = 3;
+const CHAT_TICK = demoSteps.length * TICKS_PER_STEP;
+const TOTAL_TICKS = CHAT_TICK + 5;
 
-  const classes = `${baseStyle} ${variant === 'primary' ? primaryStyle : secondaryStyle} ${className}`;
-  if (onClick) {
-    return <button type="button" className={classes} onClick={onClick}>{children}</button>;
-  }
+const FilterDemo = () => {
+  const reduceMotion = useReducedMotion();
+  const [tick, setTick] = useState(reduceMotion ? CHAT_TICK + 2 : 0);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setTick(CHAT_TICK + 2);
+      return;
+    }
+    const id = window.setInterval(() => setTick((t) => (t + 1) % TOTAL_TICKS), 1050);
+    return () => window.clearInterval(id);
+  }, [reduceMotion]);
+
+  const inChat = tick >= CHAT_TICK;
+  const stepIndex = Math.min(Math.floor(tick / TICKS_PER_STEP), demoSteps.length - 1);
+  const picked = tick % TICKS_PER_STEP >= 1;
+  const step = demoSteps[stepIndex];
 
   return (
-    <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={classes}>
-      {children}
-    </a>
+    <div className="relative mx-auto w-[280px] sm:w-[300px]" aria-label="Exemplo ilustrativo de uma página de qualificação sendo respondida" role="img">
+      <div className="rounded-[44px] bg-black p-[10px] sombra-dura" style={{ boxShadow: '14px 16px 0 #f2cc3d' }}>
+        <div className="rounded-[36px] bg-[#f4f3ef] h-[540px] overflow-hidden flex flex-col">
+          <div className="h-7 flex justify-center items-end pb-1">
+            <div className="w-20 h-4 rounded-full bg-black" />
+          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            {!inChat ? (
+              <motion.div
+                key={`q-${stepIndex}`}
+                initial={reduceMotion ? false : { opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -24 }}
+                transition={{ duration: 0.25 }}
+                className="flex-1 flex flex-col px-5 pt-5"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className="rotulo text-[10px] text-mute-light">Pergunta {stepIndex + 1} de 3</span>
+                  <span className="rotulo text-[10px] text-mute-light">sua marca</span>
+                </div>
+                <div className="h-1.5 bg-black/10 rounded-full mb-6 overflow-hidden">
+                  <div className="h-full bg-ink transition-all duration-500" style={{ width: `${((stepIndex + (picked ? 1 : 0)) / 3) * 100}%` }} />
+                </div>
+                <p className="font-semibold text-[21px] leading-tight text-ink mb-5">{step.q}</p>
+                <div className="flex flex-col gap-2.5">
+                  {step.options.map((opt, i) => {
+                    const on = picked && i === step.pick;
+                    return (
+                      <div
+                        key={opt}
+                        className={`rounded-xl border-2 px-4 py-3 text-[15px] font-semibold flex items-center justify-between transition-colors duration-200 ${
+                          on ? 'bg-sun border-ink text-ink' : 'bg-white border-black/10 text-ink'
+                        }`}
+                      >
+                        {opt}
+                        {on && <Check className="w-4 h-4" strokeWidth={3} />}
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="chat"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                className="flex-1 flex flex-col"
+              >
+                <div className="bg-ink text-white px-4 py-3 flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-white/15" />
+                  <div>
+                    <p className="text-[14px] font-semibold leading-tight">Seu atendimento</p>
+                    <p className="text-[11px] text-mute-dark">online</p>
+                  </div>
+                </div>
+                <div className="flex-1 flex flex-col justify-end p-4 gap-2">
+                  <motion.div
+                    initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: 0.25 }}
+                    className="self-end max-w-[92%] bg-pale rounded-2xl rounded-br-sm px-4 py-3 text-[13.5px] leading-relaxed text-ink shadow-sm"
+                  >
+                    <p className="mb-2">Olá! Vim pelo anúncio e respondi o filtro.</p>
+                    <p><b>Procuro:</b> Avaliação</p>
+                    <p><b>Para quando:</b> Esta semana</p>
+                    <p><b>Região:</b> Zona Sul</p>
+                    <p className="text-right text-[10px] text-mute-light mt-1 numeros">09:41</p>
+                  </motion.div>
+                </div>
+                <div className="px-3 pb-4 flex items-center gap-2">
+                  <div className="flex-1 bg-white rounded-full px-4 py-2.5 text-[13px] text-mute-light border border-black/10">Mensagem pronta</div>
+                  <div className="w-10 h-10 rounded-full bg-sun flex items-center justify-center border-2 border-ink">
+                    <ArrowRight className="w-4 h-4 text-ink" />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+      <p className="rotulo text-[11px] text-mute-dark text-center mt-6">exemplo ilustrativo</p>
+    </div>
   );
 };
 
-const Card = ({
-  icon: Icon,
-  title,
-  text,
-}: {
-  icon: React.ElementType;
-  title: string;
-  text?: string;
-}) => (
-  <div className="h-full bg-white p-8 rounded-2xl border border-sand-400 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col">
-    <div className="bg-sand-100 w-12 h-12 rounded-xl flex items-center justify-center mb-6 shrink-0">
-      <Icon className="w-6 h-6 text-copper" />
-    </div>
-    <h3 className="text-xl font-bold text-earth-900 mb-2">{title}</h3>
-    {text && <p className="text-earth-800 leading-relaxed font-medium max-w-[95%]">{text}</p>}
-  </div>
-);
-
-const InteractiveImage = ({
-  src,
-  alt,
-  className = '',
-  containerClass = 'bg-white p-2 md:p-3',
-  imageClass = 'h-auto object-contain',
-}: {
-  src: string;
-  alt: string;
-  className?: string;
-  containerClass?: string;
-  imageClass?: string;
-}) => (
-  <div className={`rounded-[32px] md:rounded-[36px] relative border border-sand-400/20 shadow-xl shadow-earth-900/5 flex items-center justify-center ${containerClass} ${className}`}>
-    <motion.img
-      src={src}
-      alt={alt}
-      className={`w-full rounded-[24px] md:rounded-[28px] transform-gpu origin-center cursor-default ${imageClass}`}
-      initial={{ scale: 1.02 }}
-      whileInView={{ scale: 1 }}
-      whileHover={{ scale: 1.015 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
-      viewport={{ once: true, margin: '-50px 0px -10% 0px' }}
-    />
-  </div>
-);
-
-
+/* ---------- página ---------- */
 
 export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalCtaLabel, setModalCtaLabel] = useState("");
+  const [modalCtaLabel, setModalCtaLabel] = useState('');
+  const [presetService, setPresetService] = useState<string | undefined>(undefined);
 
-  const openModal = (ctaLabel: string) => {
+  const openModal = (ctaLabel: string, service?: string) => {
     setModalCtaLabel(ctaLabel);
+    setPresetService(service);
     setIsModalOpen(true);
   };
 
   const handleModalComplete = (answers: Record<string, string | string[]>) => {
-    const formatValueList = (value: string | string[] | undefined) => {
-      if (!value) return '• Não informado';
-      if (Array.isArray(value)) {
-        return value.map(v => `• ${v}`).join('\n');
-      }
+    const list = (value: string | string[] | undefined) => {
+      if (!value || (Array.isArray(value) && value.length === 0)) return '• Não informado';
+      if (Array.isArray(value)) return value.map((v) => `• ${v}`).join('\n');
       return `• ${value}`;
     };
-
-    const formatSingleValue = (value: string | string[] | undefined) => {
+    const single = (value: string | string[] | undefined) => {
       if (!value) return 'Não informado';
-      if (Array.isArray(value)) return value.join(', ');
-      return value;
+      return Array.isArray(value) ? value.join(', ') : value;
     };
 
     const businessLine = answers.businessName ? `*Negócio:* ${answers.businessName}\n` : '*Negócio:* não informado\n';
     const phoneLine = answers.phone ? `*WhatsApp informado:* ${answers.phone}\n` : '';
+    const service = single(answers.service);
+    const closing =
+      service === SERVICE_LABELS.landing
+        ? 'Quero entender como uma landing page poderia funcionar no meu caso.'
+        : service === SERVICE_LABELS.filter
+          ? 'Quero entender como uma página de qualificação poderia funcionar no meu caso.'
+          : 'Quero entender qual página faz mais sentido no meu caso.';
 
-    const text = `Olá! Vim pela página e respondi o filtro de qualificação.
+    const text = `Olá! Vim pela página e respondi o filtro.
 
 *Resumo do pedido*
 
 *Nome:* ${answers.name || 'Não informado'}
 ${businessLine}${phoneLine}
+*O que preciso*
+${list(answers.service)}
+
 *Tipo de oferta*
-${formatValueList(answers.offerType)}
+${list(answers.offerType)}
 
 *Onde anuncia hoje*
-${formatValueList(answers.currentAds)}
+${list(answers.currentAds)}
 
-*Principais problemas nos contatos*
-${formatValueList(answers.mainProblem)}
-
-*O que quero filtrar*
-${formatValueList(answers.filterGoal)}
+*Principais problemas hoje*
+${list(answers.mainProblem)}
 
 *Prazo desejado*
-${formatSingleValue(answers.timeframe)}
+${single(answers.timeframe)}
 
-Quero entender como uma página de qualificação poderia funcionar no meu caso.`;
+${closing}`;
 
-    const encodedText = encodeURIComponent(text);
-    const dynamicWaLink = `https://wa.me/5562999465725?text=${encodedText}`;
-    
-    // Redirect
-    window.open(dynamicWaLink, '_blank');
+    window.open(`https://wa.me/5562999465725?text=${encodeURIComponent(text)}`, '_blank');
     setIsModalOpen(false);
   };
 
   return (
-    <div className="min-h-screen bg-sand-100 font-sans selection:bg-terracotta/20">
-      <QualificationModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+    <div className="min-h-screen bg-paper font-sans text-ink selection:bg-sun selection:text-ink">
+      <QualificationModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
         onComplete={handleModalComplete}
         ctaLabel={modalCtaLabel}
+        presetService={presetService}
       />
-      {/* Navbar Desktop */}
-      <nav className="hidden md:block fixed top-0 left-0 right-0 z-50 bg-sand-100/90 backdrop-blur-md border-b border-sand-400/20 transition-all">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="font-bold text-earth-900 text-base tracking-tight">
-            Flávio Corá
-          </div>
-          <div className="flex items-center gap-8">
-            <a
-              href="#para-quem-e"
-              className="text-earth-800 hover:text-terracotta transition-colors text-sm font-medium"
-            >
-              Para quem é
-            </a>
-            <a
-              href="#como-funciona"
-              className="text-earth-800 hover:text-terracotta transition-colors text-sm font-medium"
-            >
-              Como funciona
-            </a>
-            <Button href={waLink} className="px-5 py-2.5 text-sm" onClick={() => openModal('Falar comigo')}>
-              Falar comigo
-            </Button>
-          </div>
-        </div>
-      </nav>
 
-      {/* Navbar Mobile — sticky top bar */}
-      <nav className="md:hidden fixed top-0 left-0 right-0 z-50 bg-sand-100/95 backdrop-blur-md border-b border-sand-400/20">
-        <div className="px-4 h-14 flex items-center justify-between">
-          <span className="font-bold text-earth-900 text-sm tracking-tight">Flávio Corá</span>
-          <div className="flex items-center gap-3">
-            <a href="#como-funciona" className="text-earth-800 hover:text-terracotta transition-colors text-xs font-medium">
-              Como funciona
-            </a>
+      {/* Barra do topo */}
+      <nav className="fixed top-0 inset-x-0 z-50 bg-ink/95 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-5 md:px-6 h-14 md:h-16 flex items-center justify-between">
+          <a href="#topo" className="text-white text-[15px]">
+            <Signature />
+          </a>
+          <div className="flex items-center gap-5 md:gap-8">
+            <a href="#servicos" className="hidden md:inline text-white/80 hover:text-sun text-sm font-medium transition-colors">Serviços</a>
+            <a href="#como-funciona" className="hidden sm:inline text-white/80 hover:text-sun text-sm font-medium transition-colors">Como funciona</a>
+            <a href="#preco" className="hidden md:inline text-white/80 hover:text-sun text-sm font-medium transition-colors">Preço</a>
             <button
-              onClick={() => openModal('Nav Mobile')}
-              className="bg-terracotta text-white font-bold text-xs px-3 py-2 rounded-[10px] shadow-sm"
+              type="button"
+              onClick={() => openModal('Falar comigo')}
+              className="bg-sun text-ink font-semibold text-[13px] md:text-sm px-4 py-2 rounded-lg hover:bg-white transition-colors"
             >
-              Criar página
+              Falar comigo
             </button>
           </div>
         </div>
       </nav>
 
-      <main className="pt-14 md:pt-20 pb-20 md:pb-0">
-        {/* 1. Hero */}
-        <section className="relative min-h-[auto] lg:min-h-[90vh] flex items-center pt-8 md:pt-24 pb-16 md:pb-24 px-6 overflow-hidden border-b border-sand-400 bg-sand-100">
-          
-          {/* Background integrado para Desktop */}
-          <div className="hidden lg:block absolute inset-0 z-0 overflow-hidden">
-             {/* Leve brilho quente (radial-gradient) atrás do celular */}
-             <div className="absolute top-0 right-0 w-[50%] h-full bg-[radial-gradient(circle_at_center,rgba(230,222,213,0.7)_0%,transparent_70%)]"></div>
-             
-             {/* Imagem do Mockup */}
-             <img 
-                 src={images.paginaQualificacao} 
-                 alt="Mockup Celular" 
-                 className="absolute top-0 right-0 w-[55%] h-full object-cover object-[center_right] opacity-100"
-             />
-             
-             {/* Overlay com gradiente solicitado para fusão e leitura do texto */}
-             <div 
-                className="absolute inset-0 pointer-events-none" 
-                style={{
-                   background: 'linear-gradient(to right, #F7F4EF 0%, rgba(247,244,239,0.95) 45%, rgba(247,244,239,0.45) 75%, rgba(247,244,239,0) 100%)'
-                }}
-             ></div>
-          </div>
-
-          <div className="max-w-7xl mx-auto relative z-10 w-full grid lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-center text-left">
-            {/* Texto à esquerda */}
-            <div className="pt-2 md:pt-8 w-full max-w-full">
+      <main id="topo" className="pt-14 md:pt-16 pb-20 md:pb-0">
+        {/* 1. Abertura (preto) */}
+        <section className="fundo-preto text-white px-5 md:px-6 pt-12 md:pt-20 pb-16 md:pb-24 overflow-hidden">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.25fr_0.75fr] gap-12 lg:gap-10 items-center">
+            <div>
               <FadeIn>
-                <div className="inline-flex items-center bg-white border border-sand-400 shadow-sm rounded-full px-4 py-1.5 mb-6">
-                  <span className="text-[13px] sm:text-sm font-bold text-earth-900 flex items-center gap-2 tracking-wide uppercase">
-                    <Target className="w-4 h-4 text-copper" /> Qualifique seus contatos
-                  </span>
-                </div>
-                <h1 className="text-[36px] sm:text-[42px] md:text-5xl lg:text-[4rem] font-bold tracking-tight text-earth-900 leading-[1.05] mb-5 w-full break-words">
-                  Seus anúncios levam para o WhatsApp, mas os leads chegam
-                  sem contexto?
-                </h1>
-                <p className="text-[17px] sm:text-[19px] md:text-[21px] text-earth-800 leading-relaxed max-w-[540px] font-medium mb-8">
-                  Crio páginas de qualificação para campanhas de WhatsApp Ads. O lead responde perguntas antes do atendimento — você recebe o contato com contexto, pronto para fechar.
+                <Pill>Páginas para quem anuncia</Pill>
+              </FadeIn>
+              <Stamp as="h1" className="text-[44px] sm:text-[60px] lg:text-[80px] mt-6 mb-6">
+                O anúncio traz gente.
+                <br />
+                A página separa <span className="caixa">quem quer comprar.</span>
+              </Stamp>
+              <FadeIn delay={0.1}>
+                <p className="text-[18px] md:text-[21px] text-white/85 leading-relaxed max-w-[560px] mb-4">
+                  Eu crio páginas de qualificação para WhatsApp e landing pages sob medida para a sua oferta. O contato chega com contexto, e não só com um "oi, quanto custa?".
                 </p>
-                
-                <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 md:gap-4 text-earth-900 font-bold mb-10 text-[13px] sm:text-[14px] md:text-base pb-2">
-                  <span className="flex items-center gap-1.5 md:gap-2 bg-white px-3 py-2 md:px-3 md:py-2 rounded-xl border border-sand-400 shadow-sm"><Megaphone className="w-4 h-4 text-copper"/> Anúncio</span>
-                  <ArrowRight className="w-4 h-4 text-earth-800 shrink-0 hidden sm:block" />
-                  <span className="flex items-center gap-1.5 md:gap-2 bg-white px-3 py-2 md:px-3 rounded-xl border border-sand-400 shadow-sm"><LayoutTemplate className="w-4 h-4 text-copper"/> Filtro</span>
-                  <ArrowRight className="w-4 h-4 text-earth-800 shrink-0 hidden sm:block" />
-                  <span className="flex items-center gap-1.5 md:gap-2 bg-terracotta/10 text-terracotta px-3 py-2 md:px-3 rounded-xl border border-terracotta/30 shadow-sm mt-2 sm:mt-0"><MessageCircle className="w-4 h-4"/> WhatsApp</span>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full">
-                  <Button href={waLink} className="w-full sm:w-auto flex-1 sm:flex-none text-[15px] sm:text-base font-bold" onClick={() => openModal('Criar minha página de qualificação')}>
-                    Criar minha página de qualificação
-                    <ArrowRight className="ml-2 w-5 h-5 shrink-0" />
-                  </Button>
-                  <Button href="#como-funciona" variant="secondary" className="w-full sm:w-auto flex-1 sm:flex-none bg-white border-sand-400 font-bold hover:bg-sand-50 text-[15px] sm:text-base">
-                    Ver como funciona
-                  </Button>
+                <p className="rotulo text-[13px] text-sun mb-9 numeros">A partir de R$ 500 · conforme a complexidade</p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <CtaButton onClick={() => openModal('Hero: Quero minha página')}>
+                    Quero minha página <ArrowRight className="w-5 h-5" />
+                  </CtaButton>
+                  <a
+                    href="#servicos"
+                    className="inline-flex items-center justify-center gap-2 font-semibold text-[16px] px-7 py-4 rounded-[10px] border-2 border-white/40 hover:border-white transition-colors"
+                  >
+                    Ver os dois serviços <ArrowDown className="w-4 h-4" />
+                  </a>
                 </div>
               </FadeIn>
             </div>
-            
-            {/* Mobile Imagem Direita (context card) */}
-            <div className="lg:hidden mt-10 w-full flex justify-center">
-              <FadeIn delay={0.2} className="relative z-10 w-full max-w-sm">
-                <div className="bg-white rounded-2xl shadow-sm border border-sand-400/30 overflow-hidden">
-                  <div className="p-4 border-b border-sand-400/10 text-center bg-white">
-                    <h3 className="font-semibold text-earth-900 text-[15px] mb-3">Como o lead chega melhor</h3>
-                    <div className="flex flex-col gap-2 items-center text-earth-800">
-                      <div className="flex flex-wrap justify-center items-center gap-2 text-[11px] sm:text-[12px] font-medium">
-                        <span className="flex items-center gap-1 bg-sand-50 px-2 py-1 rounded-md border border-sand-400/20"><Megaphone className="w-3 h-3 text-copper"/> Anúncio</span>
-                        <ArrowRight className="w-3 h-3 text-sand-400" />
-                        <span className="flex items-center gap-1 bg-sand-50 px-2 py-1 rounded-md border border-sand-400/20"><LayoutTemplate className="w-3 h-3 text-copper"/> Filtro</span>
-                        <ArrowRight className="w-3 h-3 text-sand-400" />
-                        <span className="flex items-center gap-1 bg-terracotta/10 px-2 py-1 rounded-md border border-terracotta/20 text-terracotta"><MessageCircle className="w-3 h-3"/> WhatsApp</span>
-                      </div>
-                      <p className="mt-1 text-[13px] font-medium">A pessoa responde antes de chamar.</p>
+            <FadeIn delay={0.15} className="lg:justify-self-end">
+              <FilterDemo />
+            </FadeIn>
+          </div>
+        </section>
+
+        {/* 2. Serviços (claro) */}
+        <section id="servicos" className="no-claro bg-paper px-5 md:px-6 py-20 md:py-28 scroll-mt-16">
+          <div className="max-w-6xl mx-auto">
+            <FadeIn><Pill tone="light">O que eu faço</Pill></FadeIn>
+            <Stamp className="text-[40px] sm:text-[52px] lg:text-[64px] mt-5 mb-4 max-w-4xl">
+              Dois serviços. <span className="caixa">Feitos por mim.</span>
+            </Stamp>
+            <FadeIn delay={0.05}>
+              <p className="text-[18px] md:text-[20px] text-mute-light max-w-2xl mb-12 leading-relaxed">
+                Os dois começam a partir de R$ 500. O valor final depende de quantas páginas, perguntas e integrações o seu caso pede.
+              </p>
+            </FadeIn>
+
+            <div className="grid md:grid-cols-2 gap-8 md:gap-10">
+              {[
+                {
+                  n: '01',
+                  key: 'filter' as const,
+                  title: 'Página de qualificação para WhatsApp',
+                  text: 'Uma página com perguntas rápidas entre o anúncio e o seu WhatsApp. A pessoa responde antes de chamar, e a conversa já começa com o que você precisa saber.',
+                  items: [
+                    'Até 6 perguntas pensadas para o seu negócio',
+                    'Mensagem pronta no WhatsApp com as respostas',
+                    'Pixel da Meta e envio pelo servidor, com o evento de Lead para a campanha aprender',
+                    'Feita primeiro para o celular, leve e rápida',
+                  ],
+                  fit: 'Para quem anuncia e atende pelo WhatsApp.',
+                  cta: 'Quero a de qualificação',
+                },
+                {
+                  n: '02',
+                  key: 'landing' as const,
+                  title: 'Landing page sob medida',
+                  text: 'Uma página para apresentar uma oferta, um serviço ou um evento, com o texto organizado e um caminho só até o contato.',
+                  items: [
+                    'Texto da oferta organizado para quem chega do anúncio',
+                    'Visual sob medida para a sua marca',
+                    'Botão direto para o seu WhatsApp',
+                    'Pixel da Meta e Google Analytics configurados',
+                  ],
+                  fit: 'Para lançamento, campanha, serviço novo ou quem ainda não tem site.',
+                  cta: 'Quero a landing page',
+                },
+              ].map((s, i) => (
+                <FadeIn key={s.n} delay={i * 0.1} className="h-full">
+                  <article className="h-full bg-white rounded-[22px] border-2 border-ink sombra-dura flex flex-col overflow-hidden">
+                    <header className="bg-ink text-white px-6 md:px-8 py-5 flex items-baseline justify-between gap-4">
+                      <span className="titulo text-sun text-[40px] leading-none numeros">{s.n}</span>
+                      <span className="rotulo text-[12px] text-mute-dark numeros">a partir de R$ 500</span>
+                    </header>
+                    <div className="px-6 md:px-8 py-7 flex flex-col flex-1">
+                      <h3 className="titulo text-[28px] md:text-[32px] mb-3">{s.title}</h3>
+                      <p className="text-[16.5px] leading-relaxed text-mute-light mb-6">{s.text}</p>
+                      <ul className="flex flex-col gap-3 mb-6">
+                        {s.items.map((it) => (
+                          <li key={it} className="flex gap-3 text-[16px] leading-snug">
+                            <span className="mt-0.5 w-5 h-5 rounded-[5px] bg-sun border-2 border-ink flex items-center justify-center shrink-0">
+                              <Check className="w-3 h-3" strokeWidth={3.5} />
+                            </span>
+                            <span className="font-medium">{it}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="font-serif text-[18px] text-ink mb-6">{s.fit}</p>
+                      <CtaButton
+                        variant="ink"
+                        className="mt-auto w-full"
+                        onClick={() => openModal(`Serviço: ${s.cta}`, SERVICE_LABELS[s.key])}
+                      >
+                        {s.cta} <ArrowRight className="w-5 h-5" />
+                      </CtaButton>
                     </div>
-                  </div>
-                  <div className="relative p-6 pt-5 flex justify-center bg-sand-50/50">
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(233,216,199,0.5)_0%,transparent_70%)] blur-2xl"></div>
-                    <img
-                      src={images.paginaQualificacao}
-                      alt="Página de Qualificação contextualizada"
-                      className="w-full max-w-[260px] h-auto drop-shadow-xl relative z-10 object-contain rounded-[1rem]"
-                    />
-                  </div>
+                  </article>
+                </FadeIn>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Problema (preto), com o "como era" riscado */}
+        <section className="fundo-preto text-white px-5 md:px-6 py-20 md:py-28">
+          <div className="max-w-6xl mx-auto">
+            <FadeIn><Pill>O problema</Pill></FadeIn>
+            <Stamp className="text-[40px] sm:text-[52px] lg:text-[64px] mt-5 mb-5 max-w-4xl">
+              Nem toda conversa no WhatsApp é <span className="caixa">um bom contato.</span>
+            </Stamp>
+            <FadeIn delay={0.05}>
+              <p className="text-[18px] md:text-[20px] text-white/80 max-w-2xl mb-12 leading-relaxed">
+                A campanha gera mensagens, mas muita gente chega sem dizer o que quer, só pergunta o preço e some. Quem atende perde tempo descobrindo o básico.
+              </p>
+            </FadeIn>
+
+            <div className="grid md:grid-cols-2 gap-6 md:gap-8">
+              <FadeIn className="rounded-[22px] border border-white/15 bg-white/[0.04] p-6 md:p-8">
+                <p className="rotulo text-[12px] text-mute-dark mb-5">Como chega hoje</p>
+                <ul className="flex flex-col gap-3 text-[20px] md:text-[22px]">
+                  {['oi', 'quanto custa?', 'vi o anúncio', 'tem horário?'].map((m) => (
+                    <li key={m}>
+                      <span className="text-[#8c867b] line-through decoration-risk decoration-[3px]">{m}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-[15px] text-mute-dark mt-6">Sem nome do serviço, sem prazo, sem região.</p>
+              </FadeIn>
+              <FadeIn delay={0.1} className="rounded-[22px] bg-sun text-ink p-6 md:p-8 border-2 border-sun">
+                <p className="rotulo text-[12px] text-mute-light mb-5">Como chega com o filtro</p>
+                <div className="bg-white rounded-2xl p-5 text-[16px] leading-relaxed sombra-dura-sm border-2 border-ink">
+                  <p className="mb-2">Olá! Vim pelo anúncio e respondi o filtro.</p>
+                  <p><b>Serviço:</b> Limpeza residencial</p>
+                  <p><b>Para quando:</b> Esta semana</p>
+                  <p><b>Orçamento:</b> R$ 300 a R$ 500</p>
+                  <p><b>Melhor horário:</b> Manhã</p>
                 </div>
+                <p className="rotulo text-[11px] text-mute-light mt-4">exemplo ilustrativo</p>
               </FadeIn>
             </div>
           </div>
         </section>
 
-        {/* 2. Problema */}
-        <Section className="bg-sand-50 border-y border-sand-400/50">
-          <FadeIn>
-            <div className="max-w-3xl mx-auto text-center mb-16 px-4">
-              <h2 className="text-[32px] sm:text-4xl md:text-5xl font-bold text-earth-900 mb-6 tracking-tight leading-tight">
-                Nem toda conversa no WhatsApp é um bom lead
-              </h2>
-              <p className="text-[17px] md:text-xl text-earth-800 leading-relaxed max-w-2xl mx-auto font-medium">
-                Muitas campanhas geram mensagens, mas parte dos contatos chega 
-                sem informação ou só perguntando preço. Isso toma tempo do atendimento.
-              </p>
-            </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 max-w-5xl mx-auto px-4">
+        {/* 4. Como funciona (amarelo cheio, a virada) */}
+        <section id="como-funciona" className="no-claro bg-sun text-ink px-5 md:px-6 py-20 md:py-28 scroll-mt-16 relative overflow-hidden">
+          <span
+            aria-hidden="true"
+            className="titulo absolute -right-6 -top-10 text-[260px] md:text-[420px] leading-none text-sun-deep/55 select-none pointer-events-none numeros"
+          >
+            5
+          </span>
+          <div className="max-w-6xl mx-auto relative">
+            <FadeIn><Pill tone="light">Como funciona</Pill></FadeIn>
+            <Stamp className="text-[40px] sm:text-[52px] lg:text-[64px] mt-5 mb-12 max-w-4xl">
+              Do clique à conversa, <span className="caixa caixa-preta">em 5 passos.</span>
+            </Stamp>
+            <ol className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-5">
               {[
-                { text: 'Muitos curiosos chegando no WhatsApp', icon: Users },
-                { text: 'Pouca informação antes do atendimento', icon: Search },
-                { text: 'Dificuldade para saber quais leads são bons', icon: Target },
-                { text: 'Campanhas focadas em volume, não qualidade', icon: TrendingUp },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  className="bg-white border border-sand-400 rounded-2xl p-6 flex flex-col items-center gap-4 shadow-sm text-center transform transition-transform hover:-translate-y-1 hover:shadow-md"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-sand-100 flex items-center justify-center shrink-0 border border-sand-400/50">
-                    <item.icon className="w-6 h-6 text-copper" />
-                  </div>
-                  <span className="text-earth-900 font-bold text-[15px] md:text-base leading-snug">
-                    {item.text}
-                  </span>
-                </div>
+                { t: 'Clique', d: 'A pessoa clica no seu anúncio do Instagram ou do Facebook.' },
+                { t: 'Página', d: 'Abre uma página rápida, focada na sua oferta.' },
+                { t: 'Perguntas', d: 'Responde perguntas simples, com poucos toques.' },
+                { t: 'Sinal', d: 'A página avisa a Meta que ali teve um Lead, e a campanha aprende com quem respondeu.' },
+                { t: 'WhatsApp', d: 'O WhatsApp abre com a mensagem pronta. A pessoa só precisa enviar.' },
+              ].map((s, i) => (
+                <FadeIn key={s.t} delay={i * 0.06} className="h-full">
+                  <li className="h-full bg-white rounded-[18px] border-2 border-ink p-5 sombra-dura-sm list-none">
+                    <span className="titulo text-[44px] leading-none block mb-3 numeros">{String(i + 1).padStart(2, '0')}</span>
+                    <h3 className="font-semibold text-[19px] mb-1.5">{s.t}</h3>
+                    <p className="text-[15px] leading-relaxed text-mute-light">{s.d}</p>
+                  </li>
+                </FadeIn>
               ))}
+            </ol>
+            <FadeIn delay={0.2}>
+              <p className="mt-10 text-[17px] md:text-[18px] max-w-3xl leading-relaxed font-medium">
+                O envio continua sendo da pessoa: a página não manda mensagem sozinha. Ela organiza o que a pessoa respondeu e entrega pronto para você atender.
+              </p>
+            </FadeIn>
+          </div>
+        </section>
+
+        {/* 5. Perguntas de exemplo (claro, bilhete) */}
+        <section className="no-claro bg-paper px-5 md:px-6 py-20 md:py-28">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1fr] gap-12 items-center">
+            <div>
+              <FadeIn><Pill tone="light">As perguntas</Pill></FadeIn>
+              <Stamp className="text-[38px] sm:text-[48px] lg:text-[58px] mt-5 mb-5">
+                Perguntas simples que separam <span className="marca-texto">curiosos</span> de oportunidades.
+              </Stamp>
+              <FadeIn delay={0.05}>
+                <p className="text-[18px] md:text-[19px] text-mute-light leading-relaxed max-w-xl">
+                  Cada negócio tem as suas. A gente escolhe junto o que você precisa saber antes de atender, sem deixar o caminho longo ou cansativo.
+                </p>
+              </FadeIn>
             </div>
-          </FadeIn>
-        </Section>
-
-        {/* 3. Solução */}
-        <Section className="bg-white border-b border-sand-400/30">
-          <div className="grid lg:grid-cols-[48%_52%] gap-10 lg:gap-16 items-center max-w-[1240px] mx-auto px-4">
-            <FadeIn>
-              <div className="inline-flex items-center bg-sand-100 border border-sand-400 rounded-full px-3 py-1 mb-5">
-                <span className="text-[12px] font-bold text-earth-900 tracking-wide uppercase">
-                  O fluxo ideal
-                </span>
-              </div>
-              <h2 className="text-[32px] sm:text-[38px] md:text-4xl lg:text-5xl font-bold text-earth-900 mb-5 break-words tracking-tight leading-[1.1]">
-                Seu lead chega no WhatsApp sabendo o que quer
-              </h2>
-              <p className="text-[17px] md:text-lg text-earth-800 mb-8 leading-relaxed font-medium max-w-[500px]">
-                A página organiza as respostas do visitante e prepara uma mensagem com contexto para iniciar a conversa estruturada.
-              </p>
-              
-              <div className="flex flex-col gap-4">
-                 {/* Card 1 */}
-                 <div className="bg-sand-50 border border-sand-400 rounded-[14px] p-4 lg:p-5 shadow-sm flex items-start gap-4">
-                   <div className="w-10 h-10 rounded-xl bg-white border border-sand-400 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-                     <Megaphone className="w-5 h-5 text-copper"/>
-                   </div>
-                   <div className="flex-1">
-                     <div className="font-bold text-earth-900 text-base mb-1">1. Anúncio Meta</div>
-                     <p className="text-earth-800 text-[14px] font-medium">A pessoa clica no anúncio e demonstra interesse na oferta.</p>
-                   </div>
-                 </div>
-                 
-                 <ArrowRight className="w-5 h-5 text-earth-800 mx-auto rotate-90 my-[-4px]" />
-                 
-                 {/* Card 2 */}
-                 <div className="bg-white border-2 border-copper shadow-md rounded-[14px] p-4 lg:p-5 relative flex items-start gap-4">
-                   <div className="w-10 h-10 rounded-xl bg-terracotta shadow-sm flex items-center justify-center shrink-0 mt-0.5">
-                      <LayoutTemplate className="w-5 h-5 text-white"/>
-                   </div>
-                   <div className="flex-1">
-                     <div className="font-bold text-earth-900 text-base mb-1">2. Página de qualificação</div>
-                     <p className="text-earth-800 text-[14px] mb-3 font-medium">Filtra intenção antes do WhatsApp.</p>
-                     
-                     <div className="inline-flex items-start gap-2 bg-sand-50 border border-sand-400 px-3 py-2 rounded-lg text-[13px] font-medium w-full max-w-full">
-                       <Zap className="w-4 h-4 text-copper shrink-0 mt-0.5"/>
-                       <span className="text-earth-900 leading-relaxed"><strong className="text-copper font-bold">Lado Comercial:</strong> Evento de lead enviado para otimizar a campanha.</span>
-                     </div>
-                   </div>
-                 </div>
-                 
-                 <ArrowRight className="w-5 h-5 text-earth-800 mx-auto rotate-90 my-[-4px]" />
-                 
-                 {/* Card 3 */}
-                 <div className="bg-[#FFFFFF] border border-terracotta/40 shadow-sm rounded-[14px] p-4 lg:p-5 flex items-start gap-4">
-                   <div className="w-10 h-10 rounded-xl bg-terracotta/10 border border-terracotta/30 flex items-center justify-center shrink-0 mt-0.5">
-                     <MessageCircle className="w-5 h-5 text-[#128C7E]"/>
-                   </div>
-                   <div className="flex-1">
-                     <div className="font-bold text-earth-900 text-base mb-1">3. Atendimento com contexto</div>
-                     <p className="text-earth-800 text-[14px] font-medium">Você recebe o contato estruturado, reduzindo tempo gasto.</p>
-                   </div>
-                 </div>
-              </div>
-            </FadeIn>
-            
-            <FadeIn delay={0.2} className="relative z-10 w-full mt-10 lg:mt-0 lg:pl-10 flex justify-center">
-              <div className="relative w-full max-w-[360px] md:max-w-[420px] mx-auto">
-                 {/* Glow and shadow for integration */}
-                 <div className="absolute inset-0 bg-terracotta blur-[100px] rounded-full opacity-15 mix-blend-multiply pointer-events-none transform scale-90 translate-y-8"></div>
-                 
-                 {/* WhatsApp Mockup */}
-                 <div className="relative bg-[#EFEAE2] rounded-[2rem] overflow-hidden border-[6px] border-white shadow-2xl flex flex-col h-[520px] md:h-[600px] ring-1 ring-sand-400/20 max-w-full">
-                   
-                   {/* Header */}
-                   <div className="bg-[#075E54] px-4 md:px-5 py-3 md:py-4 flex items-center gap-3 shrink-0 shadow-md relative z-10">
-                     <div className="w-9 h-9 md:w-10 md:h-10 bg-white/20 rounded-full flex items-center justify-center overflow-hidden shrink-0">
-                       <User className="w-5 h-5 md:w-6 md:h-6 text-white/80" />
-                     </div>
-                     <div className="flex-1 min-w-0">
-                       <div className="font-semibold text-white truncate text-[15px] md:text-[17px]">Contato recebido</div>
-                       <div className="text-xs text-white/80 truncate">online</div>
-                     </div>
-                     <Phone className="w-4 h-4 md:w-5 md:h-5 text-white/90 shrink-0" />
-                   </div>
-                   
-                   {/* Chat Area */}
-                   <div className="flex-1 p-4 md:p-5 lg:p-6 overflow-y-auto flex flex-col gap-4 relative justify-end pb-8">
-                     {/* Background Pattern (Optional subtle element) */}
-                     <div className="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-multiply"></div>
-                     
-                     {/* Data badge */}
-                     <div className="flex justify-center mb-1 relative z-10">
-                       <div className="bg-[#E1F3FB] text-[#4A6877] text-[10px] md:text-[11px] font-medium px-2.5 py-1 rounded-lg shadow-sm">
-                         HOJE
-                       </div>
-                     </div>
-                     
-                     {/* Message bubble */}
-                     <div className="bg-white rounded-2xl rounded-tl-sm p-3.5 md:p-4 shadow-sm w-[92%] lg:w-[85%] relative border border-black/5 self-start text-earth-900 text-[14px] md:text-[15px] leading-relaxed max-w-full z-10">
-                       <div className="absolute top-0 -left-2 w-0 h-0 border-[8px] border-transparent border-t-white border-r-white"></div>
-                       
-                       <p className="mb-3">
-                         Olá! Vim pelo anúncio e respondi a qualificação:
-                       </p>
-                       
-                       <div className="flex flex-col gap-1 mb-3">
-                         <div>*Serviço:* Limpeza residencial</div>
-                         <div>*Urgência:* Esta semana</div>
-                         <div>*Orçamento:* R$ 300 a R$ 500</div>
-                         <div>*Melhor horário:* Manhã</div>
-                         <div>*Origem:* Anúncio Meta</div>
-                       </div>
-                       
-                       <p>
-                         Quero saber mais sobre as opções.
-                       </p>
-                       
-                       <div className="text-[10px] text-earth-800/60 text-right mt-1 font-medium">
-                         09:41
-                       </div>
-                     </div>
-                   </div>
-                   
-                   {/* Input Area */}
-                   <div className="bg-[#F0F0F0] px-3 md:px-4 py-2.5 md:py-3 flex items-center gap-2.5 md:gap-3 shrink-0 mt-auto relative z-10">
-                     <Smile className="w-5 h-5 md:w-6 md:h-6 text-earth-800/60 shrink-0" />
-                     <div className="flex-1 bg-white rounded-full px-3 md:px-4 py-1.5 md:py-2 text-earth-800/60 text-[13px] md:text-sm shadow-sm border border-black/5 min-w-0">
-                       Mensagem
-                     </div>
-                     <Mic className="w-5 h-5 md:w-6 md:h-6 text-earth-800/60 shrink-0" />
-                   </div>
-                 </div>
-                 
-                 <div className="mt-6 text-center text-sm font-medium text-earth-800 bg-sand-50 py-2 px-4 rounded-xl inline-block mx-auto border border-sand-400/20 shadow-sm w-full">
-                   O lead chega com contexto para facilitar a conversa.
-                 </div>
+            <FadeIn delay={0.1}>
+              <div className="relative bg-white px-7 md:px-10 pt-12 pb-8 -rotate-2 shadow-[10px_12px_0_rgba(28,27,25,0.9)] max-w-[520px] mx-auto">
+                <span aria-hidden="true" className="absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-7 bg-sun/80 rotate-1" />
+                <ol className="flex flex-col gap-4">
+                  {[
+                    'Qual serviço você procura?',
+                    'Em qual cidade você está?',
+                    'Para quando precisa do atendimento?',
+                    'Qual o seu nível de urgência?',
+                    'Sua empresa já anuncia na internet?',
+                    'Qual o seu orçamento aproximado?',
+                  ].map((p, i) => (
+                    <li key={p} className="flex gap-4 items-baseline border-b border-black/10 pb-3 last:border-0">
+                      <span className="font-mono text-[13px] text-mute-light numeros">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="text-[18px] font-semibold leading-snug">{p}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </FadeIn>
           </div>
-        </Section>
+        </section>
 
-        {/* 4. Como funciona */}
-        <Section id="como-funciona" className="bg-sand-100 border-t border-sand-400">
-          <div className="max-w-[1240px] mx-auto">
-            <FadeIn className="text-center max-w-3xl mx-auto mb-10 md:mb-14 px-4">
-              <div className="inline-flex items-center bg-white border border-sand-400 shadow-sm rounded-full px-3 py-1 mb-5">
-                <span className="text-[12px] font-bold text-earth-900 tracking-wide uppercase">
-                  O Passo a Passo
-                </span>
-              </div>
-              <h2 className="text-[32px] sm:text-[38px] md:text-4xl lg:text-5xl font-bold text-earth-900 mb-4 tracking-tight">
-                Como funciona na prática
-              </h2>
-              <p className="text-earth-800 text-lg md:text-xl font-medium leading-relaxed">
-                Entre o clique no anúncio e a conversa no WhatsApp, a página organiza as informações do lead.
-              </p>
-            </FadeIn>
-
-            <FadeIn className="mb-12 max-w-[960px] mx-auto w-full relative px-4">
-              <div className="bg-white p-0 sm:p-5 rounded-2xl shadow-md border border-sand-400 relative z-10 w-full overflow-hidden">
-                 <div className="absolute inset-0 bg-gradient-to-tr from-sand-50/50 to-white/60 pointer-events-none"></div>
-                 <img
-                   src={images.comoFunciona}
-                   alt="Como funciona o funil"
-                   className="w-full h-auto object-contain relative z-10 sm:rounded-xl"
-                 />
-              </div>
-            </FadeIn>
-
-            <div className="max-w-[1120px] mx-auto relative mb-12 px-4">
-              {/* Desktop connector line */}
-              <div className="hidden lg:block absolute top-[35px] left-[10%] right-[10%] h-[2px] bg-gradient-to-r from-transparent via-sand-400 to-transparent z-0"></div>
-              
-              <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-5 relative z-10">
-                {[
-                  { num: '1', title: 'Clique', text: 'A pessoa clica no seu anúncio do Facebook/Instagram.' },
-                  { num: '2', title: 'Acesso', text: 'Acessa uma página rápida e focada na oferta.' },
-                  { num: '3', title: 'Filtro', text: 'Responde perguntas simples de qualificação.', highlight: true },
-                  { num: '4', title: 'Registro', text: 'As informações são salvas e eventos são emitidos.' },
-                  { num: '5', title: 'WhatsApp', text: 'O lead é enviado para a conversa com o contexto pronto.', highlight: true },
-                ].map((step, i) => (
-                  <div key={i} className="relative group">
-                    {/* Mobile vertical connector */}
-                    {i < 4 && (
-                       <div className="lg:hidden absolute left-[35px] sm:left-[39px] top-[60px] bottom-[-24px] w-[2px] bg-sand-400 z-0"></div>
-                    )}
-                    
-                    <FadeIn delay={i * 0.1} className={`h-full bg-white p-5 lg:p-6 rounded-2xl transition-all flex flex-row lg:flex-col items-start lg:items-center text-left lg:text-center gap-4 lg:gap-4 relative z-10 border ${step.highlight ? 'border-terracotta shadow-md' : 'border-sand-400 shadow-sm'}`}>
-                      
-                      <div className={`w-12 h-12 lg:w-16 lg:h-16 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center font-bold text-lg lg:text-xl shrink-0 transition-colors ${step.highlight ? 'bg-terracotta text-white' : 'bg-sand-100 text-earth-900 border border-sand-400'}`}>
-                        {step.num}
-                      </div>
-                      
-                      <div className="flex-1 mt-0.5 lg:mt-0">
-                        <h3 className="font-bold text-[17px] lg:text-lg mb-1 lg:mb-2 text-earth-900 tracking-tight">{step.title}</h3>
-                        <p className="text-[14px] lg:text-[14.5px] text-earth-800 leading-relaxed font-medium lg:w-[110%] lg:-ml-[5%]">{step.text}</p>
-                      </div>
-                    </FadeIn>
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            <FadeIn delay={0.5} className="text-center px-4">
-              <div className="inline-flex items-center gap-3 text-[14px] md:text-[15px] font-bold text-earth-900 bg-white px-5 md:px-7 py-3 md:py-3.5 rounded-[14px] border border-sand-400 shadow-sm max-w-full text-left md:text-center leading-relaxed">
-                <Zap className="w-5 h-5 text-terracotta shrink-0 hidden md:block" />
-                <span className="flex-1 break-words">
-                  Esses dados ajudam a campanha a entender melhor quais contatos têm mais valor para otimização.
-                </span>
-              </div>
-            </FadeIn>
-          </div>
-        </Section>
-
-        {/* 5. Exemplos de Perguntas */}
-        <Section className="bg-white border-t border-sand-400/50">
-          <div className="max-w-4xl mx-auto px-4">
-             <FadeIn className="text-center mb-12">
-               <h2 className="text-[32px] sm:text-4xl md:text-5xl font-bold text-earth-900 mb-6 tracking-tight leading-tight">
-                 Perguntas simples que ajudam a separar curiosos de oportunidades
-               </h2>
-               <p className="text-[17px] md:text-xl text-earth-800 leading-relaxed max-w-2xl mx-auto font-medium">
-                 As perguntas são adaptadas para cada negócio, sem deixar o processo longo ou cansativo.
-               </p>
-             </FadeIn>
-             
-             <div className="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
-                {[
-                  'Qual serviço você procura?',
-                  'Em qual cidade você está?',
-                  'Para quando precisa do atendimento?',
-                  'Qual o seu nível de urgência?',
-                  'Sua empresa já investe em tráfego?',
-                  'Qual seu orçamento aproximado?',
-                ].map((pergunta, i) => (
-                  <React.Fragment key={i}>
-                    <FadeIn delay={i * 0.1}>
-                      <div className="bg-[#FFFDF8] border border-sand-400 p-4 rounded-xl flex items-center gap-3 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-2.5 h-2.5 rounded-sm bg-terracotta shrink-0"></div>
-                        <span className="font-bold text-earth-900 text-[15px]">{pergunta}</span>
-                      </div>
-                    </FadeIn>
-                  </React.Fragment>
-                ))}
-             </div>
-          </div>
-        </Section>
-
-        {/* 6. Para quem serve */}
-        <Section id="para-quem-e" className="bg-earth-900 text-sand-50 py-16 md:py-24 overflow-hidden relative border-y border-earth-900">
-          <div className="max-w-[1240px] mx-auto grid lg:grid-cols-[1fr_1fr] gap-12 lg:gap-16 items-center px-4">
-            
-            {/* Esquerda: Texto */}
-            <FadeIn className="flex flex-col">
-              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1.5 rounded-full text-xs font-bold text-sand-100 mb-6 self-start tracking-wide uppercase">
-                Para quem é
-              </div>
-              
-              <h2 className="text-[36px] sm:text-[42px] md:text-5xl lg:text-[54px] font-bold mb-6 text-white leading-[1.05] tracking-tight">
-                Ideal para quem anuncia<br className="hidden sm:block" /> e atende pelo WhatsApp
-              </h2>
-              
-              <p className="text-sand-100/90 text-[17px] md:text-[19px] font-medium leading-relaxed mb-8 max-w-[500px]">
-                Se sua campanha gera conversas, uma página de qualificação ajuda a filtrar melhor quem realmente tem intenção antes do atendimento.
-              </p>
-              
-              <div className="flex flex-col gap-3 mb-10 w-full max-w-[520px]">
+        {/* 6. Para quem é (preto) */}
+        <section id="para-quem-e" className="fundo-preto text-white px-5 md:px-6 py-20 md:py-28 overflow-hidden scroll-mt-16">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 items-center">
+            <div>
+              <FadeIn><Pill>Para quem é</Pill></FadeIn>
+              <Stamp className="text-[40px] sm:text-[52px] lg:text-[60px] mt-5 mb-8">
+                Para quem anuncia e <span className="caixa">atende pelo WhatsApp.</span>
+              </Stamp>
+              <ul className="flex flex-col gap-0 border-t border-white/15 mb-10">
                 {[
                   'Prestadores de serviço em geral',
                   'Clínicas de saúde e estética',
                   'Corretores e imobiliárias',
-                  'Venda de cursos e eventos',
-                  'Campanhas de promoções específicas',
-                  'Empresas com alto volume de mensagens',
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-4 bg-white/5 border border-white/10 px-4 py-3.5 rounded-xl hover:bg-white/10 transition-colors shadow-sm">
-                    <div className="w-6 h-6 rounded-md bg-terracotta flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-4 h-4 text-white" />
-                    </div>
-                    <span className="text-white font-bold text-[15px] md:text-[16px] leading-tight">{item}</span>
-                  </div>
+                  'Cursos e eventos',
+                  'Campanhas de promoção específica',
+                  'Empresas com muita mensagem para responder',
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-4 py-3.5 border-b border-white/15 text-[17px] md:text-[18px] font-medium">
+                    <span className="w-2.5 h-2.5 rounded-full bg-sun shrink-0" aria-hidden="true" />
+                    {item}
+                  </li>
                 ))}
-              </div>
-              
-              <Button href={waLink} className="w-full sm:w-auto self-start bg-terracotta text-white hover:bg-caramel border-none text-[15px] sm:text-base font-bold px-6 md:px-8 py-3.5 md:py-4 shadow-lg shadow-terracotta/20 rounded-xl" onClick={() => openModal('Ver se serve para meu negócio')}>
-                Ver se serve para meu negócio
-              </Button>
-            </FadeIn>
-
-            {/* Direita: Mosaico */}
-            <FadeIn delay={0.2} className="relative w-full mt-10 lg:mt-0 lg:pl-10">
-              <div className="relative w-full max-w-[420px] lg:max-w-[500px] mx-auto">
-                {/* Glow and effects */}
-                <div className="absolute inset-0 bg-terracotta/10 blur-[100px] rounded-full pointer-events-none transform scale-90 translate-y-4"></div>
-                
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 relative z-10 items-center">
-                  {/* Coluna 1 do Grid */}
-                  <div className="flex flex-col gap-3 sm:gap-4 w-full transform -translate-y-4 md:-translate-y-8">
-                     <div className="bg-white/5 border border-white/10 p-2 sm:p-3 rounded-2xl md:rounded-[2rem] shadow-xl shadow-black/40 overflow-hidden ml-auto w-full md:w-[95%]">
-                       <img src={images.prof1} className="w-full h-auto object-cover rounded-xl md:rounded-2xl bg-white/5" alt="Profissional 1"/>
-                     </div>
-                     <div className="bg-white/5 border border-white/10 p-2 sm:p-3 rounded-2xl md:rounded-[2rem] shadow-xl shadow-black/40 overflow-hidden w-full">
-                       <img src={images.prof3} className="w-full h-auto object-cover rounded-xl md:rounded-2xl bg-white/5" alt="Profissional 3"/>
-                     </div>
-                  </div>
-                  
-                  {/* Coluna 2 do Grid */}
-                  <div className="flex flex-col gap-3 sm:gap-4 w-full transform translate-y-4 md:translate-y-8">
-                     <div className="bg-white/5 border border-white/10 p-2 sm:p-3 rounded-2xl md:rounded-[2rem] shadow-xl shadow-black/40 overflow-hidden w-full">
-                       <img src={images.prof2} className="w-full h-auto object-cover rounded-xl md:rounded-2xl bg-white/5" alt="Profissional 2"/>
-                     </div>
-                     <div className="bg-white/5 border border-white/10 p-2 sm:p-3 rounded-2xl md:rounded-[2rem] shadow-xl shadow-black/40 overflow-hidden mr-auto w-full md:w-[95%]">
-                       <img src={images.prof4} className="w-full h-auto object-cover rounded-xl md:rounded-2xl bg-white/5" alt="Profissional 4"/>
-                     </div>
-                  </div>
-                </div>
-              </div>
-            </FadeIn>
-            
-          </div>
-        </Section>
-        
-        {/* 7. O que está incluso */}
-        <Section className="bg-sand-100 py-16 md:py-24 border-b border-sand-400">
-           <div className="max-w-[1240px] mx-auto px-4">
-            <FadeIn className="text-center mb-10 md:mb-14">
-              <div className="inline-flex items-center bg-white border border-sand-400 shadow-sm rounded-full px-3 py-1 mb-5">
-                <span className="text-[12px] font-bold text-earth-900 tracking-wide uppercase">
-                  Página Completa
-                </span>
-              </div>
-              <h2 className="text-[32px] sm:text-[38px] md:text-4xl lg:text-5xl font-bold text-earth-900 mb-4 tracking-tight">
-                O que você recebe
-              </h2>
-              <p className="text-earth-800 text-lg md:text-xl font-medium leading-relaxed max-w-2xl mx-auto">
-                Uma estrutura pronta para transformar anúncios em contatos organizados no WhatsApp.
-              </p>
-            </FadeIn>
-
-            <FadeIn className="max-w-[960px] mx-auto mb-12 w-full">
-               <div className="bg-white p-0 sm:p-5 rounded-[1.25rem] sm:rounded-[2rem] shadow-md border border-sand-400 relative z-10 w-full overflow-hidden">
-                 <div className="absolute inset-0 bg-gradient-to-tr from-sand-50/50 to-white/70 pointer-events-none"></div>
-                 <img src={images.mosaico} alt="O que você recebe" className="w-full h-auto object-contain relative z-10 sm:rounded-xl" />
-               </div>
-            </FadeIn>
-            
-            <FadeIn className="max-w-[1120px] mx-auto">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mb-12">
+              </ul>
+              <CtaButton onClick={() => openModal('Ver se serve para meu negócio')}>
+                Ver se serve para o meu negócio <ArrowRight className="w-5 h-5" />
+              </CtaButton>
+            </div>
+            <FadeIn delay={0.15}>
+              <div className="grid grid-cols-2 gap-4 max-w-[460px] mx-auto">
                 {[
-                  { text: 'Página de qualificação personalizada', highlight: true },
-                  { text: 'Texto de oferta ajustado p/ conversão', highlight: false },
-                  { text: 'Perguntas estratégicas do seu negócio', highlight: true },
-                  { text: 'Registro de leads em painel', highlight: true },
-                  { text: 'Configuração de eventos p/ Meta Ads', highlight: false },
-                  { text: 'Botão integrado ao seu WhatsApp', highlight: true },
-                  { text: 'Estrutura técnica otimizada', highlight: false },
-                  { text: 'Orientação para uso nas campanhas', highlight: false },
-                ].map((item, i) => (
-                  <div key={i} className={`flex flex-col bg-white p-5 lg:p-6 rounded-[14px] border transition-all ${item.highlight ? 'border-terracotta shadow-md' : 'border-sand-400 shadow-sm'} items-start h-full hover:-translate-y-1 hover:shadow-md`}>
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mb-4 ${item.highlight ? 'bg-terracotta' : 'bg-sand-100 border border-sand-400'}`}>
-                      <CheckCircle2 className={`w-5 h-5 ${item.highlight ? 'text-white' : 'text-earth-900'}`} />
-                    </div>
-                    <span className={`text-[15px] md:text-base leading-snug ${item.highlight ? 'font-bold text-earth-900' : 'font-medium text-earth-800'}`}>{item.text}</span>
-                  </div>
+                  { src: images.prof1, r: '-rotate-3', label: 'clínica' },
+                  { src: images.prof2, r: 'rotate-2 translate-y-6', label: 'serviço' },
+                  { src: images.prof3, r: 'rotate-1', label: 'imóveis' },
+                  { src: images.prof4, r: '-rotate-2 translate-y-6', label: 'cursos' },
+                ].map((p) => (
+                  <figure key={p.src} className={`bg-white p-2.5 pb-3 ${p.r} shadow-[8px_10px_0_rgba(0,0,0,0.6)]`}>
+                    <img src={p.src} alt="" loading="lazy" className="w-full aspect-square object-cover" />
+                    <figcaption className="font-serif text-ink text-[15px] mt-2 px-1">{p.label}</figcaption>
+                  </figure>
                 ))}
               </div>
             </FadeIn>
-
-            <FadeIn delay={0.2} className="text-center flex flex-col items-center">
-              <p className="text-earth-900 font-bold mb-2 text-[15px] md:text-base">
-                Pronto para receber contatos mais organizados?
-              </p>
-              <p className="text-earth-800 text-sm font-medium mb-6">
-                A partir de <strong className="text-earth-900">R$ 500</strong>, dependendo da complexidade do projeto.
-              </p>
-              <Button href={waLink} className="w-full sm:w-auto bg-terracotta text-white hover:bg-caramel border-none text-[15px] sm:text-base font-bold px-8 py-3.5 md:py-4 shadow-lg shadow-terracotta/20 transition-all rounded-[14px]" onClick={() => openModal('Quero esse kit para minha campanha')}>
-                Quero esse kit para minha campanha
-              </Button>
-            </FadeIn>
           </div>
-        </Section>
+        </section>
 
-        {/* 7.5. Depoimentos */}
-        <Section className="bg-white border-t border-sand-400/50">
-          <div className="max-w-[1240px] mx-auto px-4">
-            <FadeIn className="text-center mb-10 md:mb-14">
-              <div className="inline-flex items-center bg-white border border-sand-400 shadow-sm rounded-full px-3 py-1 mb-5">
-                <span className="text-[12px] font-bold text-earth-900 tracking-wide uppercase">
-                  Quem já usou
-                </span>
-              </div>
-              <h2 className="text-[28px] sm:text-[34px] md:text-4xl lg:text-5xl font-bold text-earth-900 mb-4 tracking-tight leading-tight">
-                Quem usa sente a diferença no atendimento
-              </h2>
-              <p className="text-[17px] md:text-lg text-earth-800 leading-relaxed max-w-2xl mx-auto font-medium">
-                Contatos mais organizados, menos tempo perdido, campanhas mais fáceis de otimizar.
-              </p>
+        {/* 7. Quem faz (claro) */}
+        <section className="no-claro bg-paper px-5 md:px-6 py-20 md:py-28">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-[0.8fr_1.2fr] gap-12 lg:gap-16 items-center">
+            <FadeIn className="order-2 lg:order-1">
+              <figure className="bg-white p-3 pb-4 rotate-[-3deg] shadow-[12px_14px_0_#1c1b19] max-w-[360px] mx-auto">
+                <img src={images.flavio} alt="Flávio Corá" loading="lazy" className="w-full aspect-[4/5] object-cover" />
+                <figcaption className="font-serif text-[19px] mt-3 px-1 flex items-center justify-between">
+                  flávio corá
+                  <span className="rotulo text-[11px] text-mute-light">quem faz</span>
+                </figcaption>
+              </figure>
             </FadeIn>
+            <div className="order-1 lg:order-2">
+              <FadeIn><Pill tone="light">Quem faz</Pill></FadeIn>
+              <Stamp className="text-[40px] sm:text-[52px] lg:text-[62px] mt-5 mb-6">
+                Quem monta a sua página <span className="caixa">sou eu.</span>
+              </Stamp>
+              <FadeIn delay={0.05}>
+                <div className="text-[18px] md:text-[19px] leading-relaxed text-ink/85 max-w-xl space-y-4">
+                  <p>
+                    Eu construo sistemas, automações e páginas para empresas que anunciam. Cada página sai do jeito que o seu atendimento precisa, não de um modelo igual para todo mundo.
+                  </p>
+                  <p>
+                    Você fala direto comigo no WhatsApp, do primeiro oi até a página no ar.
+                  </p>
+                </div>
+                <a
+                  href="https://wa.me/5562999465725"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 mt-8 font-mono text-[17px] font-semibold border-b-[3px] border-sun hover:bg-sun transition-colors numeros"
+                >
+                  <MessageCircle className="w-5 h-5" /> (62) 99946-5725
+                </a>
+              </FadeIn>
+            </div>
+          </div>
+        </section>
 
-            <div className="grid sm:grid-cols-2 gap-5 max-w-[900px] mx-auto">
+        {/* 8. Depoimentos (preto) */}
+        <section className="fundo-preto text-white px-5 md:px-6 py-20 md:py-28">
+          <div className="max-w-6xl mx-auto">
+            <FadeIn><Pill>Quem já usou</Pill></FadeIn>
+            <Stamp className="text-[38px] sm:text-[50px] lg:text-[60px] mt-5 mb-12 max-w-4xl">
+              O que dizem <span className="caixa">depois que a página entra no ar.</span>
+            </Stamp>
+            <div className="grid sm:grid-cols-2 gap-6">
               {[
-                {
-                  quote: 'As páginas ficaram lindas, gostei muito e vou indicar seu trabalho para meus clientes de tráfego, parabéns!',
-                  name: 'Fernanda Corá',
-                  role: 'CEO Dácora',
-                  avatar: images.avatarFernanda,
-                },
-                {
-                  quote: 'Gostei demais, muito lindo, tá chegando um pessoal bem mais qualificado, obrigado!',
-                  name: 'Suzana Santos',
-                  role: 'Estomaterapeuta · Laserterapeuta',
-                  avatar: images.avatarSuzana,
-                },
-                {
-                  quote: 'Que maravilha, ficou show demais, vamos começar as campanhas amanhã mesmo',
-                  name: 'Nathália',
-                  role: 'CEO Verde Verduras',
-                  avatar: images.avatarNathalia,
-                },
-                {
-                  quote: 'Eu tô encantada! Vamos para Google e Instagram? Ficou belíssimo. Gente, será que eu vou conseguir dormir direito? Eu fiquei empolgada demais!',
-                  name: 'Karyne Magalhães',
-                  role: 'Especialista em Halitose',
-                  avatar: images.avatarKaryne,
-                },
+                { quote: 'As páginas ficaram lindas, gostei muito e vou indicar seu trabalho para meus clientes de tráfego, parabéns!', name: 'Fernanda Corá', role: 'CEO Dácora', avatar: images.avatarFernanda },
+                { quote: 'Gostei demais, muito lindo, tá chegando um pessoal bem mais qualificado, obrigado!', name: 'Suzana Santos', role: 'Estomaterapeuta · Laserterapeuta', avatar: images.avatarSuzana },
+                { quote: 'Que maravilha, ficou show demais, vamos começar as campanhas amanhã mesmo', name: 'Nathália', role: 'CEO Verde Verduras', avatar: images.avatarNathalia },
+                { quote: 'Eu tô encantada! Vamos para Google e Instagram? Ficou belíssimo. Gente, será que eu vou conseguir dormir direito? Eu fiquei empolgada demais!', name: 'Karyne Magalhães', role: 'Especialista em Halitose', avatar: images.avatarKaryne },
               ].map((t, i) => (
-                <div key={t.name} className="h-full">
-                  <FadeIn delay={i * 0.1} className="h-full">
-                  <div className="bg-[#FFFDF8] border border-sand-400/60 rounded-2xl p-6 shadow-sm h-full flex flex-col">
-                    <div className="text-terracotta text-5xl font-serif leading-none mb-3 select-none">"</div>
-                    <p className="text-earth-900 font-medium text-[15px] leading-relaxed flex-1 mb-6">
-                      {t.quote}
-                    </p>
-                    <div className="flex items-center gap-3 pt-4 border-t border-sand-400/30">
-                      <img
-                        src={t.avatar}
-                        alt={t.name}
-                        className="w-11 h-11 rounded-full object-cover border border-sand-400/30 shrink-0 bg-sand-100"
-                        loading="lazy"
-                      />
+                <FadeIn key={t.name} delay={i * 0.06} className="h-full">
+                  <figure className="h-full bg-white text-ink rounded-[18px] p-6 md:p-7 flex flex-col" style={{ boxShadow: '8px 10px 0 #f2cc3d' }}>
+                    <blockquote className="text-[17px] leading-relaxed flex-1 mb-6">"{t.quote}"</blockquote>
+                    <figcaption className="flex items-center gap-3 pt-4 border-t border-black/10">
+                      <img src={t.avatar} alt="" loading="lazy" className="w-11 h-11 rounded-full object-cover bg-paper shrink-0" />
                       <div>
-                        <p className="font-bold text-earth-900 text-sm leading-tight">{t.name}</p>
-                        <p className="text-earth-800 text-xs font-medium mt-0.5">{t.role}</p>
+                        <p className="font-semibold text-[15px] leading-tight">{t.name}</p>
+                        <p className="text-[13px] text-mute-light mt-0.5">{t.role}</p>
                       </div>
-                    </div>
-                  </div>
-                  </FadeIn>
-                </div>
+                    </figcaption>
+                  </figure>
+                </FadeIn>
               ))}
             </div>
+          </div>
+        </section>
 
-            <FadeIn delay={0.3} className="text-center mt-10">
-              <Button
-                href={waLink}
-                className="w-full sm:w-auto bg-terracotta text-white hover:bg-caramel border-none text-[15px] font-bold px-8 py-3.5 shadow-md shadow-terracotta/20 rounded-[14px]"
-                onClick={() => openModal('Quero um resultado assim')}
-              >
-                Quero um resultado assim
-                <ArrowRight className="ml-2 w-5 h-5 shrink-0" />
-              </Button>
+        {/* 9. Preço (claro) */}
+        <section id="preco" className="no-claro bg-paper px-5 md:px-6 py-20 md:py-28 scroll-mt-16">
+          <div className="max-w-6xl mx-auto">
+            <FadeIn><Pill tone="light">Quanto custa</Pill></FadeIn>
+            <div className="grid lg:grid-cols-[1fr_1fr] gap-12 items-end mt-6 mb-12">
+              <Stamp className="text-[34px] sm:text-[40px]">
+                A partir de
+                <span className="block mt-4 text-[96px] sm:text-[140px] lg:text-[168px] leading-[1.15] numeros">
+                  <span className="caixa">R$ 500</span>
+                </span>
+              </Stamp>
+              <FadeIn delay={0.05}>
+                <p className="text-[18px] md:text-[20px] leading-relaxed text-ink/85 max-w-lg">
+                  Vale para os dois serviços. O preço sobe conforme a complexidade: número de páginas, de perguntas e de integrações. O orçamento sai pelo WhatsApp, depois que eu entendo o seu caso.
+                </p>
+              </FadeIn>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6">
+              <FadeIn className="bg-white rounded-[18px] border-2 border-ink p-6 md:p-8 sombra-dura-sm">
+                <p className="rotulo text-[12px] mb-4">Entra no trabalho</p>
+                <ul className="flex flex-col gap-3 text-[16.5px]">
+                  {[
+                    'Página feita para a sua oferta, primeiro no celular',
+                    'Texto organizado para quem chega do anúncio',
+                    'Botão ou mensagem pronta para o seu WhatsApp',
+                    'Pixel da Meta configurado (e eventos de Lead, na página de qualificação)',
+                    'Orientação para usar a página nas campanhas',
+                  ].map((t) => (
+                    <li key={t} className="flex gap-3"><Check className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={3} />{t}</li>
+                  ))}
+                </ul>
+              </FadeIn>
+              <FadeIn delay={0.08} className="rounded-[18px] border-2 border-dashed border-ink/40 p-6 md:p-8">
+                <p className="rotulo text-[12px] mb-4 text-mute-light">Não entra</p>
+                <ul className="flex flex-col gap-3 text-[16.5px] text-mute-light">
+                  {[
+                    'Gestão dos anúncios',
+                    'CRM ou sistema de atendimento',
+                    'Robô que conversa no WhatsApp',
+                    'Envio automático de mensagens',
+                  ].map((t) => (
+                    <li key={t} className="flex gap-3"><XIcon className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={2.5} />{t}</li>
+                  ))}
+                </ul>
+                <p className="mt-6 text-[15px] text-ink/80 leading-relaxed">
+                  Precisa de alguém para cuidar dos anúncios? Eu indico a{' '}
+                  <a href="https://www.dacora.com.br/" target="_blank" rel="noopener noreferrer" className="font-semibold underline decoration-sun decoration-[3px] underline-offset-4 hover:bg-sun">
+                    Dácora
+                  </a>
+                  , agência parceira.
+                </p>
+              </FadeIn>
+            </div>
+          </div>
+        </section>
+
+        {/* 10. Fecho (amarelo) */}
+        <section className="no-claro bg-sun text-ink px-5 md:px-6 py-20 md:py-28 text-center">
+          <div className="max-w-4xl mx-auto">
+            <Stamp className="text-[44px] sm:text-[60px] lg:text-[76px] mb-6 origin-center">
+              Me conta o que você anuncia. <span className="caixa caixa-preta">Eu te digo qual página faz sentido.</span>
+            </Stamp>
+            <FadeIn delay={0.05}>
+              <p className="text-[18px] md:text-[20px] mb-10 max-w-2xl mx-auto leading-relaxed">
+                Responda algumas perguntas rápidas e me mande no WhatsApp. Eu respondo com o caminho e o orçamento.
+              </p>
+              <CtaButton variant="ink" className="w-full sm:w-auto text-[17px] px-9 py-5" onClick={() => openModal('Fecho: Quero minha página')}>
+                Quero minha página <ArrowRight className="w-5 h-5" />
+              </CtaButton>
             </FadeIn>
           </div>
-        </Section>
+        </section>
 
-        {/* 8. Parceria Dácora */}
-        <Section className="relative py-24 md:py-32 overflow-hidden bg-earth-900 border-y border-earth-900">
-          {/* Background image */}
-          <div className="absolute inset-0 z-0">
-             <img src={images.dacoraBg} alt="Dácora" className="w-full h-full object-cover opacity-100" />
+        <footer className="bg-ink text-white px-5 md:px-6 py-10">
+          <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-4 md:items-center md:justify-between text-[14px]">
+            <Signature className="text-[15px] opacity-80" />
+            <p className="text-mute-dark">Páginas de qualificação e landing pages · <span className="numeros">(62) 99946-5725</span></p>
+            <a href="/privacidade" className="text-mute-dark hover:text-sun underline underline-offset-2">Política de Privacidade e LGPD</a>
           </div>
-          {/* Overlay — reduzido para a foto da Fernanda aparecer */}
-          <div className="absolute inset-0 z-0 bg-earth-900/58 pointer-events-none"></div>
-          
-          <FadeIn className="relative z-10 max-w-4xl mx-auto px-4 text-center">
-            {/* Tag */}
-            <div className="inline-flex items-center gap-2 bg-black/20 border border-white/20 px-3 py-1.5 rounded-full text-[11px] font-bold text-sand-100 mb-6 uppercase tracking-wider backdrop-blur-sm">
-              <Star className="w-3.5 h-3.5 text-sand-400" />
-              Parceria estratégica
-            </div>
-            
-            {/* Title */}
-            <h2 className="text-[32px] sm:text-4xl md:text-5xl lg:text-[52px] font-bold text-white mb-6 tracking-tight leading-[1.05] drop-shadow-lg">
-              Em parceria com a <a href="https://www.dacora.com.br/" target="_blank" rel="noopener noreferrer" className="text-white hover:text-terracotta transition-colors underline decoration-white/30 hover:decoration-terracotta">Dácora</a>
-            </h2>
-            
-            {/* Text */}
-            <p className="text-[17px] md:text-xl text-sand-50 leading-relaxed max-w-2xl mx-auto font-medium mb-10 drop-shadow-md">
-              Quando o projeto pede uma visão mais ampla, contamos com a <a href="https://www.dacora.com.br/" target="_blank" rel="noopener noreferrer" className="text-terracotta hover:text-terracotta/80 transition-colors">Dácora</a> para conectar a página de qualificação ao contexto de campanha, atendimento e processo comercial.
-            </p>
-            
-            {/* Destaques (Optional) */}
-            <div className="flex flex-wrap justify-center gap-3 sm:gap-4 lg:gap-6 mt-8">
-              {[
-                { icon: <Briefcase className="w-4 h-4" />, text: 'Visão estratégica' },
-                { icon: <MapPin className="w-4 h-4" />, text: 'Marketing local' },
-                { icon: <Link className="w-4 h-4" />, text: 'Estrutura conectada' }
-              ].map((item, i) => (
-                <div key={i} className="flex items-center justify-center sm:justify-start w-full sm:w-auto gap-2 text-sand-100 bg-white/5 border border-white/10 px-4 py-3 sm:py-2 rounded-lg text-[15px] sm:text-sm font-medium backdrop-blur-sm shadow-sm">
-                   <div className="text-sand-400">{item.icon}</div>
-                   {item.text}
-                </div>
-              ))}
-            </div>
-          </FadeIn>
-        </Section>
-
-        {/* 9. CTA Final */}
-        <Section className="bg-earth-900 text-sand-50 text-center py-24 md:py-32 relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-terracotta/20 via-transparent to-transparent pointer-events-none" />
-          <FadeIn className="max-w-3xl mx-auto relative px-4">
-            <Lightbulb className="w-12 h-12 text-terracotta mx-auto mb-8 drop-shadow-sm" />
-            <h2 className="text-[36px] sm:text-4xl md:text-5xl lg:text-[56px] font-bold mb-8 text-white leading-[1.05] tracking-tight">
-              Quer receber leads mais preparados no seu WhatsApp?
-            </h2>
-            <p className="text-[18px] md:text-xl text-sand-100/90 mb-12 leading-relaxed font-medium">
-              Crie uma página de qualificação para seus anúncios e mude a forma como os contatos chegam para o seu atendimento.
-            </p>
-            
-            <Button href={waLink} className="!bg-terracotta !text-white hover:!bg-caramel shadow-xl hover:-translate-y-1 hover:shadow-terracotta/30 font-bold text-[16px] md:text-lg px-8 md:px-10 py-4 md:py-5 transition-all rounded-[14px] w-full sm:w-auto" onClick={() => openModal('Criar minha página agora')}>
-              Criar minha página agora
-              <ArrowRight className="ml-2 w-5 h-5 md:w-6 md:h-6" />
-            </Button>
-          </FadeIn>
-        </Section>
-        
-        {/* Footer */}
-        <footer className="py-8 bg-sand-100 text-center text-earth-800 text-sm font-medium">
-          <p className="mb-2">© {new Date().getFullYear()} • Soluções de Qualificação para WhatsApp Ads</p>
-          <a
-            href="/privacidade"
-            className="text-xs text-earth-800 hover:text-terracotta underline underline-offset-2 transition-colors"
-          >
-            Política de Privacidade e LGPD
-          </a>
         </footer>
       </main>
 
-      {/* Mobile Sticky Bottom CTA Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-sand-100/95 backdrop-blur-md border-t border-sand-400/30 px-4 py-3 shadow-lg">
+      {/* Barra fixa no celular */}
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-ink/95 backdrop-blur-md border-t border-white/10 px-4 py-3">
         <button
+          type="button"
           onClick={() => openModal('CTA Sticky Mobile')}
-          className="w-full bg-terracotta text-white font-bold py-3.5 rounded-[12px] shadow-md text-[15px] flex items-center justify-center gap-2 hover:bg-caramel transition-colors active:scale-[0.98]"
+          className="w-full bg-sun text-ink font-semibold py-3.5 rounded-[10px] text-[16px] flex items-center justify-center gap-2 active:translate-y-px"
         >
-          <MessageCircle className="w-4 h-4 shrink-0" />
-          Criar minha página de qualificação
+          Quero minha página <ArrowRight className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Floating WhatsApp Button */}
-      <a
-        href="#"
-        className="fixed bottom-24 md:bottom-6 right-6 z-50 bg-terracotta text-white p-4 rounded-full shadow-lg shadow-terracotta/30 hover:bg-caramel hover:scale-110 hover:shadow-xl transition-all duration-300 flex items-center justify-center group"
+      {/* Botão flutuante (computador) */}
+      <button
+        type="button"
         aria-label="Falar no WhatsApp"
-        onClick={(e) => {
-          e.preventDefault();
-          openModal('Botão Flutuante');
-        }}
+        onClick={() => openModal('Botão Flutuante')}
+        className="hidden md:flex fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-sun text-ink border-2 border-ink items-center justify-center sombra-dura-sm hover:bg-white transition-colors"
       >
-        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="fill-current stroke-none">
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+        <svg viewBox="0 0 24 24" width="26" height="26" className="fill-current" aria-hidden="true">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
         </svg>
-      </a>
+      </button>
     </div>
   );
 }

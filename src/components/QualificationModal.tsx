@@ -7,9 +7,23 @@ interface QualificationModalProps {
   onClose: () => void;
   onComplete: (answers: Record<string, string | string[]>) => void;
   ctaLabel: string;
+  presetService?: string;
 }
 
+export const SERVICE_LABELS = {
+  filter: 'Página de qualificação para WhatsApp',
+  landing: 'Landing page sob medida',
+  both: 'As duas coisas',
+  unsure: 'Ainda não sei, quero conversar',
+} as const;
+
 const steps = [
+  {
+    key: 'service',
+    question: 'O que você quer criar?',
+    multiple: false,
+    options: [SERVICE_LABELS.filter, SERVICE_LABELS.landing, SERVICE_LABELS.both, SERVICE_LABELS.unsure],
+  },
   {
     key: 'offerType',
     question: 'Que tipo de oferta você quer divulgar?',
@@ -45,19 +59,7 @@ const steps = [
       'Muitos perguntam preço e somem',
       'Poucos contatos chegam no WhatsApp',
       'Quero organizar melhor o atendimento',
-    ],
-  },
-  {
-    key: 'filterGoal',
-    question: 'O que você gostaria que a página ajudasse a filtrar?',
-    multiple: true,
-    options: [
-      'Tipo de serviço desejado',
-      'Urgência do cliente',
-      'Faixa de orçamento',
-      'Região de atendimento',
-      'Perfil ou necessidade do cliente',
-      'Ainda não sei exatamente',
+      'Preciso de uma página para a minha oferta',
     ],
   },
   {
@@ -173,7 +175,8 @@ export const trackEvent = (eventName: string, params: Record<string, any> = {}) 
   }).catch((err) => console.error('Error sending CAPI event:', err));
 };
 
-export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: QualificationModalProps) {
+export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel, presetService }: QualificationModalProps) {
+  const startedRef = React.useRef(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [isFinished, setIsFinished] = useState(false);
@@ -208,8 +211,9 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
   // Track opening
   React.useEffect(() => {
     if (isOpen) {
-      setCurrentStep(0);
-      setAnswers({});
+      startedRef.current = false;
+      setCurrentStep(presetService ? 1 : 0);
+      setAnswers(presetService ? { service: presetService } : {});
       setIsFinished(false);
       setNameInput('');
       setBusinessInput('');
@@ -225,7 +229,7 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
       document.body.style.overflow = '';
     }
     return () => { document.body.style.overflow = ''; };
-  }, [isOpen, ctaLabel]);
+  }, [isOpen, ctaLabel, presetService]);
 
   const handleOptionSelect = (key: string, value: string, multiple?: boolean) => {
     if (multiple) {
@@ -265,7 +269,8 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
     const newAnswers = { ...answers, [key]: value };
     setAnswers(newAnswers);
 
-    if (currentStep === 0) {
+    if (!startedRef.current) {
+      startedRef.current = true;
       trackEvent('QualificationStart', { cta_label: ctaLabel, first_answer: value });
     } else {
       trackEvent('QualificationStep', { step_number: currentStep + 1, step_name: key, answer: value, cta_label: ctaLabel });
@@ -284,7 +289,8 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
     
     if (currentValues.length === 0) return;
 
-    if (currentStep === 0) {
+    if (!startedRef.current) {
+      startedRef.current = true;
       trackEvent('QualificationStart', { cta_label: ctaLabel, first_answer: currentValues.join(', ') });
     } else {
       trackEvent('QualificationStep', { step_number: currentStep + 1, step_name: key, answer: currentValues.join(', '), cta_label: ctaLabel });
@@ -333,7 +339,7 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
       offer_type: formatForEvent(finalAnswers.offerType),
       current_ads: formatForEvent(finalAnswers.currentAds),
       main_problem: formatForEvent(finalAnswers.mainProblem),
-      filter_goal: formatForEvent(finalAnswers.filterGoal),
+      service: formatForEvent(finalAnswers.service),
       timeframe: formatForEvent(finalAnswers.timeframe),
       name: finalAnswers.name,
       businessName: finalAnswers.businessName,
@@ -343,6 +349,7 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
     trackEvent('Lead', {
       content_name: 'LP de qualificação WhatsApp Ads',
       lead_type: 'qualified_whatsapp_lead',
+      service: formatForEvent(finalAnswers.service),
       cta_label: ctaLabel,
       name: finalAnswers.name,
       businessName: finalAnswers.businessName,
@@ -366,7 +373,7 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
       offer_type: formatForEvent(answers.offerType),
       current_ads: formatForEvent(answers.currentAds),
       main_problem: formatForEvent(answers.mainProblem),
-      filter_goal: formatForEvent(answers.filterGoal),
+      service: formatForEvent(answers.service),
       timeframe: formatForEvent(answers.timeframe),
       name: answers.name,
       businessName: answers.businessName,
@@ -409,12 +416,12 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
         if (backdropPressed.current && event.target === event.currentTarget) onClose();
         backdropPressed.current = false;
       }}
-      className="fixed inset-0 m-auto bg-[#FFFDF8] w-full max-w-none sm:max-w-lg h-full max-h-none sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl shadow-2xl open:flex flex-col overflow-hidden border-t sm:border border-sand-400 backdrop:bg-earth-900/60 backdrop:backdrop-blur-sm"
+      className="no-claro fixed inset-0 m-auto bg-paper w-full max-w-none sm:max-w-lg h-full max-h-none sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl shadow-2xl open:flex flex-col overflow-hidden border-t sm:border border-sand-400 backdrop:bg-ink/70 backdrop:backdrop-blur-sm"
     >
           {/* Header */}
-          <div className="flex items-center justify-between p-4 sm:p-5 border-b border-sand-400/50 bg-white z-10 shrink-0">
+          <div className="flex items-center justify-between p-4 sm:p-5 border-b border-ink/10 bg-white z-10 shrink-0">
             <div>
-              <p className="text-xs font-bold text-terracotta uppercase tracking-wider mb-1">Passo a passo</p>
+              <p className="rotulo text-[11px] text-mute-light mb-1">Passo a passo</p>
               <h2 id="qualification-modal-title" className="text-lg font-bold text-earth-900 leading-tight">
                 {isFinished ? 'Tudo certo!' : 'Vamos entender sua necessidade?'}
               </h2>
@@ -423,16 +430,16 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
               type="button"
               aria-label="Fechar filtro"
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-sand-100 text-earth-800 hover:bg-sand-400/50 transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-paper text-earth-800 hover:bg-sand-400/50 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {!isFinished && (
-            <div className="bg-sand-50 h-1.5 w-full shrink-0">
+            <div className="bg-ink/10 h-1.5 w-full shrink-0">
               <div 
-                className="bg-terracotta h-full transition-all duration-300 ease-out"
+                className="bg-sun h-full transition-all duration-300 ease-out"
                 style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
               ></div>
             </div>
@@ -450,16 +457,16 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
                   transition={{ duration: reduceMotion ? 0 : 0.2 }}
                   className="flex-1 flex flex-col"
                 >
-                  <p className="text-[15px] font-medium text-earth-800 mb-6 bg-sand-100 inline-block px-3 py-1.5 rounded-lg border border-sand-400 self-start">
+                  <p className="rotulo text-[12px] text-mute-light mb-5 self-start">
                     Pergunta {currentStep + 1} de {steps.length}
                   </p>
                   
-                  <h3 ref={focusQuestion} tabIndex={-1} className="text-2xl font-bold text-earth-900 mb-2 leading-tight">
+                  <h3 ref={focusQuestion} tabIndex={-1} className="text-[26px] font-semibold text-ink mb-2 leading-tight">
                     {steps[currentStep].question}
                   </h3>
                   
                   {steps[currentStep].multiple && (
-                    <p className="text-[14px] text-earth-800 mb-6 italic">
+                    <p className="text-[14px] text-earth-800 mb-6">
                       {steps[currentStep].key === 'currentAds'
                         ? 'Você pode marcar mais de uma plataforma.'
                         : 'Você pode marcar mais de uma opção.'}
@@ -481,22 +488,22 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
                             key={idx}
                             aria-pressed={steps[currentStep].multiple ? isSelected : undefined}
                             onClick={() => handleOptionSelect(steps[currentStep].key, option, steps[currentStep].multiple)}
-                            className={`w-full text-left px-5 py-4 rounded-[14px] border shadow-sm transition-all text-[16px] flex items-center justify-between group ${
+                            className={`w-full text-left px-5 py-4 rounded-[14px] border transition-colors text-[16px] flex items-center justify-between group ${
                               isSelected 
-                                ? 'bg-sand-50 border-terracotta text-earth-900 font-bold' 
-                                : 'bg-white border-sand-400 hover:border-terracotta/50 hover:bg-sand-50 text-earth-900 font-bold'
+                                ? 'bg-sun border-ink border-2 text-ink font-semibold'
+                                : 'bg-white border-ink/20 border-2 hover:border-ink text-ink font-semibold'
                             }`}
                           >
                             <div className="flex items-center gap-3">
                               {steps[currentStep].multiple && (
-                                <div className={`w-5 h-5 rounded flex items-center justify-center shrink-0 border ${isSelected ? 'bg-terracotta border-terracotta' : 'bg-white border-sand-400 group-hover:border-terracotta/50'}`}>
+                                <div className={`w-5 h-5 rounded flex items-center justify-center shrink-0 border ${isSelected ? 'bg-ink border-ink' : 'bg-white border-ink/40 group-hover:border-ink'}`}>
                                   {isSelected && <svg viewBox="0 0 14 14" fill="none" className="w-3.5 h-3.5 text-white stroke-2"><path d="M3 7.5L6 10.5L11 3.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                                 </div>
                               )}
                               {option}
                             </div>
                             {!steps[currentStep].multiple && (
-                              <ArrowRight className="w-5 h-5 text-sand-400 group-hover:text-terracotta transition-colors" />
+                              <ArrowRight className="w-5 h-5 text-ink/40 group-hover:text-ink transition-colors" />
                             )}
                           </button>
                         );
@@ -506,7 +513,7 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
                         <button
                           onClick={handleNextStepMultiple}
                           disabled={((answers[steps[currentStep].key] as string[]) || []).length === 0}
-                          className="mt-2 w-full bg-terracotta text-white font-bold py-4 rounded-[14px] shadow-md hover:bg-caramel disabled:opacity-50 disabled:hover:bg-terracotta transition-colors flex items-center justify-center"
+                          className="mt-2 w-full bg-ink text-white font-semibold py-4 rounded-[10px] hover:bg-ink-2 disabled:opacity-50 disabled:hover:bg-terracotta transition-colors flex items-center justify-center"
                         >
                           Continuar
                         </button>
@@ -532,7 +539,7 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
                           value={nameInput}
                           onChange={(e) => setNameInput(e.target.value)}
                           placeholder="Ex: João Silva"
-                          className="w-full px-4 py-3.5 rounded-[12px] bg-white border border-sand-400 focus:outline-none focus:ring-2 focus:ring-terracotta focus:border-transparent font-medium text-earth-900 placeholder:text-earth-800/40"
+                          className="w-full px-4 py-3.5 rounded-[12px] bg-white border-2 border-ink/20 focus:outline-none focus:border-ink focus:ring-2 focus:ring-sun font-medium text-earth-900 placeholder:text-earth-800/40"
                         />
                       </div>
                       <div>
@@ -546,7 +553,7 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
                           value={businessInput}
                           onChange={(e) => setBusinessInput(e.target.value)}
                           placeholder="Ex: Clínica Sorriso"
-                          className="w-full px-4 py-3.5 rounded-[12px] bg-white border border-sand-400 focus:outline-none focus:ring-2 focus:ring-terracotta focus:border-transparent font-medium text-earth-900 placeholder:text-earth-800/40"
+                          className="w-full px-4 py-3.5 rounded-[12px] bg-white border-2 border-ink/20 focus:outline-none focus:border-ink focus:ring-2 focus:ring-sun font-medium text-earth-900 placeholder:text-earth-800/40"
                         />
                       </div>
                       <div>
@@ -560,7 +567,7 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
                           value={emailInput}
                           onChange={(e) => setEmailInput(e.target.value)}
                           placeholder="Ex: joao@email.com"
-                          className="w-full px-4 py-3.5 rounded-[12px] bg-white border border-sand-400 focus:outline-none focus:ring-2 focus:ring-terracotta focus:border-transparent font-medium text-earth-900 placeholder:text-earth-800/40"
+                          className="w-full px-4 py-3.5 rounded-[12px] bg-white border-2 border-ink/20 focus:outline-none focus:border-ink focus:ring-2 focus:ring-sun font-medium text-earth-900 placeholder:text-earth-800/40"
                         />
                       </div>
                       <div>
@@ -574,14 +581,14 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
                           value={phoneInput}
                           onChange={(e) => setPhoneInput(maskPhone(e.target.value))}
                           placeholder="(11) 99999-9999"
-                          className="w-full px-4 py-3.5 rounded-[12px] bg-white border border-sand-400 focus:outline-none focus:ring-2 focus:ring-terracotta focus:border-transparent font-medium text-earth-900 placeholder:text-earth-800/40 mb-1"
+                          className="w-full px-4 py-3.5 rounded-[12px] bg-white border-2 border-ink/20 focus:outline-none focus:border-ink focus:ring-2 focus:ring-sun font-medium text-earth-900 placeholder:text-earth-800/40 mb-1"
                         />
                         <p className="text-xs text-earth-800">Ajuda a identificar melhor seu atendimento quando você chamar.</p>
                       </div>
                       
                       <button
                         type="submit"
-                        className="mt-4 w-full bg-terracotta text-white font-bold py-4 rounded-[14px] shadow-md hover:bg-caramel disabled:opacity-50 disabled:hover:bg-terracotta transition-colors flex items-center justify-center"
+                        className="mt-4 w-full bg-ink text-white font-semibold py-4 rounded-[10px] hover:bg-ink-2 disabled:opacity-50 disabled:hover:bg-terracotta transition-colors flex items-center justify-center"
                       >
                         Enviar para o WhatsApp
                       </button>
@@ -610,8 +617,8 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex-1 flex flex-col items-center text-center justify-center py-4 sm:py-8"
               >
-                <div className="w-16 h-16 bg-terracotta/10 rounded-2xl flex items-center justify-center mb-6 border border-terracotta/30">
-                  <MessageCircle className="w-8 h-8 text-terracotta" />
+                <div className="w-16 h-16 bg-sun rounded-2xl flex items-center justify-center mb-6 border-2 border-ink">
+                  <MessageCircle className="w-8 h-8 text-ink" />
                 </div>
                 <h3 ref={focusQuestion} tabIndex={-1} className="text-2xl font-bold text-earth-900 mb-3 leading-tight">
                   Já organizei suas respostas.
@@ -620,21 +627,21 @@ export function QualificationModal({ isOpen, onClose, onComplete, ctaLabel }: Qu
                   Agora é só me enviar no WhatsApp para eu entender seu caso com mais clareza.
                 </p>
                 
-                <div className="bg-sand-50 rounded-xl p-4 text-left border border-sand-400 w-full mb-8 text-[14px] text-earth-800 font-medium">
-                  <div className="flex justify-between mb-2 pb-2 border-b border-sand-400/50">
+                <div className="bg-white rounded-xl p-4 text-left border-2 border-ink w-full mb-8 text-[14px] text-earth-800 font-medium">
+                  <div className="flex justify-between mb-2 pb-2 border-b border-ink/10">
+                    <span>Preciso de:</span> <span className="font-bold text-earth-900 text-right max-w-[60%]">{answers.service}</span>
+                  </div>
+                  <div className="flex justify-between mb-2 pb-2 border-b border-ink/10">
                     <span>Oferta:</span> <span className="font-bold text-earth-900 text-right max-w-[60%]">{Array.isArray(answers.offerType) ? answers.offerType.join(', ') : answers.offerType}</span>
                   </div>
-                  <div className="flex justify-between mb-2 pb-2 border-b border-sand-400/50">
-                    <span>Problema:</span> <span className="font-bold text-earth-900 text-right max-w-[60%]">{Array.isArray(answers.mainProblem) ? answers.mainProblem.join(', ') : answers.mainProblem}</span>
-                  </div>
                   <div className="flex justify-between">
-                    <span>Filtro:</span> <span className="font-bold text-earth-900 text-right max-w-[60%]">{Array.isArray(answers.filterGoal) ? answers.filterGoal.join(', ') : answers.filterGoal}</span>
+                    <span>Prazo:</span> <span className="font-bold text-earth-900 text-right max-w-[60%]">{answers.timeframe}</span>
                   </div>
                 </div>
 
                 <button
                   onClick={handleWhatsAppRedirect}
-                  className="w-full bg-terracotta text-white hover:bg-caramel font-bold text-[16px] px-8 py-4 shadow-lg shadow-terracotta/30 transition-all rounded-[14px] flex items-center justify-center gap-2"
+                  className="w-full bg-sun text-ink border-2 border-ink hover:bg-white font-semibold text-[16px] px-8 py-4 transition-colors rounded-[10px] flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-5 h-5" /> Enviar mensagem no WhatsApp
                 </button>
