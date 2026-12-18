@@ -35,7 +35,7 @@ export default function PrivacyPage() {
               <p>
                 Esta política se aplica ao site <strong className="text-earth-900">querominhapagina.com.br</strong>,
                 operado por <strong className="text-earth-900">Flávio Corá</strong> (Voz Marketing),
-                responsável pela criação e manutenção de páginas de qualificação para campanhas de WhatsApp Ads.
+                responsável pela criação e manutenção de páginas de qualificação para WhatsApp e landing pages para quem anuncia.
               </p>
               <p className="mt-3">
                 Para dúvidas sobre esta política ou sobre o tratamento dos seus dados, entre em contato:{' '}
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
                 <li><strong className="text-earth-900">Número de WhatsApp</strong> — para contato direto</li>
                 <li><strong className="text-earth-900">E-mail</strong> — opcional, para comunicação adicional</li>
                 <li><strong className="text-earth-900">Nome do negócio</strong> — para contextualizar o atendimento</li>
-                <li><strong className="text-earth-900">Respostas ao filtro</strong> — tipo de oferta, plataformas utilizadas, problemas relatados, prazo</li>
+                <li><strong className="text-earth-900">Respostas ao filtro</strong> — serviço desejado, tipo de oferta, plataformas utilizadas, problemas relatados, prazo</li>
               </ul>
               <p className="mt-3">
                 Também coletamos dados técnicos de forma automática, como endereço IP, tipo de navegador,

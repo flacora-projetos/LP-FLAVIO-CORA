@@ -1,23 +1,112 @@
-@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&family=Archivo:wdth,wght@62..125,500;62..125,800;62..125,900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap');
 @import "tailwindcss";
 
+/* Identidade "Bastidor Preto e Amarelo" do @flacora (manual no Estúdio de Conteúdo). */
 @theme {
-  --font-sans: "Red Hat Display", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --color-sand-50: #FFFFFF; /* fundo branco para cards */
-  --color-sand-100: #F2EFEB; /* fundo principal off-white */
-  --color-sand-300: #E8E5E1; /* claro alternativo */
-  --color-sand-400: #8A9E95; /* sage borda firme */
-  --color-earth-800: #4A5E55; /* texto sec (verde acinzentado) */
-  --color-earth-900: #0D1F18; /* texto prim (verde escuro) */
-  --color-copper: #014029; /* verde dácora (ícones/detalhes) */
-  --color-terracotta: #014029; /* verde dácora (botão principal) */
-  --color-caramel: #02593A; /* verde médio (hover) */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--fonte-titulo, "Anton"), "Arial Narrow", Impact, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Newsreader", Georgia, serif;
+
+  --color-ink: #1c1b19;      /* preto: fundo principal e texto no claro */
+  --color-ink-2: #2e2d2a;
+  --color-ink-3: #121211;
+  --color-paper: #e6e6e3;    /* claro: respiro */
+  --color-sun: #f2cc3d;      /* amarelo: destaque único */
+  --color-sun-deep: #b8951f;
+  --color-pale: #fbf0c4;
+  --color-mute-dark: #a39d92; /* apoio sobre preto */
+  --color-mute-light: #55524a;/* apoio sobre claro/amarelo */
+  --color-risk: #d9573d;      /* só traço do riscado */
+
+  /* Nomes antigos remapeados (página de privacidade e restos usam). */
+  --color-sand-50: #ffffff;
+  --color-sand-100: #e6e6e3;
+  --color-sand-300: #d6d5d0;
+  --color-sand-400: #1c1b19;
+  --color-earth-800: #55524a;
+  --color-earth-900: #1c1b19;
+  --color-copper: #1c1b19;
+  --color-terracotta: #1c1b19;
+  --color-caramel: #2e2d2a;
 }
+
+/* Seletor de letras da prévia (?previa=1). A = Anton (padrão do Bastidor). */
+html[data-fonte="b"] { --fonte-titulo: "Archivo"; }
+html[data-fonte="c"] { --fonte-titulo: "Bricolage Grotesque"; }
+html[data-fonte="b"] .font-display { font-weight: 900; font-stretch: 62%; }
+html[data-fonte="c"] .font-display { font-weight: 800; text-transform: none; letter-spacing: -0.02em; }
 
 body {
   font-family: var(--font-sans);
-  font-weight: 300;
-  background-color: var(--color-sand-100);
-  color: var(--color-earth-900);
+  font-weight: 400;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Títulos Anton: maiúsculas e entrelinha 1,26 por causa do acento (lição do Bastidor). */
+.titulo {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  line-height: 1.22;
+  letter-spacing: 0.005em;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+/* Caixa amarela em volta da palavra-chave do título. */
+.caixa {
+  background: var(--color-sun);
+  color: var(--color-ink);
+  padding: 0 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.caixa-preta { background: var(--color-ink); color: var(--color-sun); }
+
+/* Marca-texto amarelo atrás da palavra (faixa de 38% a 78% da linha). */
+.marca-texto {
+  background: linear-gradient(transparent 42%, var(--color-sun) 42%, var(--color-sun) 82%, transparent 82%);
+  padding: 0 0.08em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.rotulo {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.sombra-dura { box-shadow: 10px 12px 0 var(--color-ink); }
+.sombra-dura-sm { box-shadow: 5px 6px 0 var(--color-ink); }
+
+.numeros { font-variant-numeric: tabular-nums lining-nums; }
+
+/* Fundo preto com luz em cima. */
+.fundo-preto {
+  background: radial-gradient(120% 80% at 50% 0%, #2e2d2a 0%, #1c1b19 55%, #121211 100%);
+}
+
+/* Grão leve em tudo, para não parecer tela de apresentação. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-sun);
+  outline-offset: 3px;
+}
+.no-claro :focus-visible { outline-color: var(--color-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
