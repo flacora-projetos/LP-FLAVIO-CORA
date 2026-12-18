@@ -1,10 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&family=Archivo:wdth,wght@62..125,500;62..125,800;62..125,900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap');
 @import "tailwindcss";
 
 /* Identidade "Bastidor Preto e Amarelo" do @flacora (manual no Estúdio de Conteúdo). */
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: var(--fonte-titulo, "Anton"), "Arial Narrow", Impact, sans-serif;
+  --font-display: "Anton", "Arial Narrow", Impact, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-serif: "Newsreader", Georgia, serif;
 
@@ -30,12 +30,6 @@
   --color-terracotta: #1c1b19;
   --color-caramel: #2e2d2a;
 }
-
-/* Seletor de letras da prévia (?previa=1). A = Anton (padrão do Bastidor). */
-html[data-fonte="b"] { --fonte-titulo: "Archivo"; }
-html[data-fonte="c"] { --fonte-titulo: "Bricolage Grotesque"; }
-html[data-fonte="b"] .font-display { font-weight: 900; font-stretch: 62%; }
-html[data-fonte="c"] .font-display { font-weight: 800; text-transform: none; letter-spacing: -0.02em; }
 
 body {
   font-family: var(--font-sans);

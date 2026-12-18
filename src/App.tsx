@@ -212,38 +212,6 @@ const FilterDemo = () => {
   );
 };
 
-/* ---------- seletor de letras (só na prévia: ?previa=1) ---------- */
-
-const FontPicker = () => {
-  const [show] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('previa'));
-  const [font, setFont] = useState('a');
-  useEffect(() => {
-    if (font === 'a') document.documentElement.removeAttribute('data-fonte');
-    else document.documentElement.setAttribute('data-fonte', font);
-  }, [font]);
-  if (!show) return null;
-  const opts = [
-    { id: 'a', label: 'A · Anton' },
-    { id: 'b', label: 'B · Archivo' },
-    { id: 'c', label: 'C · Bricolage' },
-  ];
-  return (
-    <div className="fixed left-3 bottom-24 md:bottom-6 z-[70] bg-white text-ink rounded-xl border-2 border-ink p-2 flex gap-1 sombra-dura-sm">
-      <span className="rotulo text-[10px] self-center px-1">Letra</span>
-      {opts.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          onClick={() => setFont(o.id)}
-          className={`rotulo text-[11px] px-2 py-1.5 rounded-md ${font === o.id ? 'bg-sun' : 'hover:bg-paper'}`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-};
-
 /* ---------- página ---------- */
 
 export default function App() {
@@ -314,7 +282,6 @@ ${closing}`;
         ctaLabel={modalCtaLabel}
         presetService={presetService}
       />
-      <FontPicker />
 
       {/* Barra do topo */}
       <nav className="fixed top-0 inset-x-0 z-50 bg-ink/95 backdrop-blur-md border-b border-white/10">
