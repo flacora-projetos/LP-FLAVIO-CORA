@@ -1,4 +1,7 @@
 {
+  "git": {
+    "deploymentEnabled": { "main": true, "previa/**": true, "**": false }
+  },
   "rewrites": [
     { "source": "/((?!api).*)", "destination": "/index.html" }
   ],
