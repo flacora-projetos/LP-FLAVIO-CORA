@@ -14,4 +14,4 @@ Dois serviços, feitos pelo próprio Flávio Corá. Os dois custam **a partir de
 Gestão de tráfego/anúncios, CRM ou sistema de atendimento, chatbot, WhatsApp Business API, envio automático de mensagens.
 
 ## Como contratar
-WhatsApp do Flávio: (62) 99946-5725, ou pelo botão na [página principal](https://www.querominhapagina.com.br/).
+WhatsApp de atendimento: (62) 98189-6224, ou pelo botão na [página principal](https://www.querominhapagina.com.br/).
