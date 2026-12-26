@@ -610,7 +610,7 @@ ${closing}`;
                     Eu construo sistemas, automações e páginas para empresas que anunciam. Cada página sai do jeito que o seu atendimento precisa, não de um modelo igual para todo mundo.
                   </p>
                   <p>
-                    Você fala direto comigo no WhatsApp, do primeiro oi até a página no ar.
+                    No WhatsApp, meu assistente virtual responde primeiro. Quem combina os detalhes com você e monta a página sou eu.
                   </p>
                 </div>
                 <a
