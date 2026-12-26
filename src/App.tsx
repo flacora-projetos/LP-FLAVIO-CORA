@@ -214,6 +214,13 @@ const FilterDemo = () => {
 
 /* ---------- página ---------- */
 
+// Número central, com IA, que atende vários produtos de Flávio (decisão dele, 26/12/2026).
+// Ele reconhece este site por "Vim pela página e respondi o filtro" e por "landing page" ou
+// "página de filtros": mudar essas palavras faz a pessoa cair no menu geral.
+const WHATSAPP = '5562981896224';
+const WHATSAPP_ESCRITO = '(62) 98189-6224';
+const linkWhatsApp = (texto: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+
 export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalCtaLabel, setModalCtaLabel] = useState('');
@@ -269,7 +276,7 @@ ${single(answers.timeframe)}
 
 ${closing}`;
 
-    window.open(`https://wa.me/5562999465725?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(linkWhatsApp(text), '_blank');
     setIsModalOpen(false);
   };
 
@@ -607,12 +614,12 @@ ${closing}`;
                   </p>
                 </div>
                 <a
-                  href="https://wa.me/5562999465725"
+                  href={linkWhatsApp('Olá! Vim pelo site Quero Minha Página e quero saber sobre landing page e página de filtros.')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 mt-8 font-mono text-[17px] font-semibold border-b-[3px] border-sun hover:bg-sun transition-colors numeros"
                 >
-                  <MessageCircle className="w-5 h-5" /> (62) 99946-5725
+                  <MessageCircle className="w-5 h-5" /> {WHATSAPP_ESCRITO}
                 </a>
               </FadeIn>
             </div>
@@ -726,7 +733,7 @@ ${closing}`;
         <footer className="bg-ink text-white px-5 md:px-6 py-10">
           <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-4 md:items-center md:justify-between text-[14px]">
             <Signature className="text-[15px] opacity-80" />
-            <p className="text-mute-dark">Páginas de qualificação e landing pages · <span className="numeros">(62) 99946-5725</span></p>
+            <p className="text-mute-dark">Páginas de qualificação e landing pages · <span className="numeros">{WHATSAPP_ESCRITO}</span></p>
             <a href="/privacidade" className="text-mute-dark hover:text-sun underline underline-offset-2">Política de Privacidade e LGPD</a>
           </div>
         </footer>
