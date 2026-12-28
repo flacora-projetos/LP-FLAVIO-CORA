@@ -2,9 +2,8 @@
   "git": {
     "deploymentEnabled": { "main": true, "previa/**": true, "**": false }
   },
-  "rewrites": [
-    { "source": "/((?!api).*)", "destination": "/index.html" }
-  ],
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
