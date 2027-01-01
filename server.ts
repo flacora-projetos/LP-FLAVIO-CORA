@@ -49,40 +49,6 @@ async function startServer() {
        }, null, 2));
     }
 
-    // Google Sheets Integration
-    const sheetsUrl = process.env.GOOGLE_SHEETS_WEBAPP_URL;
-    const sheetsToken = process.env.GOOGLE_SHEETS_WEBAPP_TOKEN;
-
-    if (sheetsUrl) {
-      try {
-        const sheetsPayload = {
-          token: sheetsToken,
-          timestamp: new Date().toISOString(),
-          eventName,
-          eventID,
-          sourceUrl,
-          fbp,
-          fbc,
-          externalId,
-          customData,
-          utms,
-          clientUserAgent
-        };
-
-        // Vercel serverless functions will terminate before 'fire and forget' requests complete.
-        // We must await the fetch to ensure the request is actually sent.
-        const sheetRes = await fetch(sheetsUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(sheetsPayload)
-        });
-        const sheetText = await sheetRes.text();
-        console.log('Google Sheets result:', sheetRes.status, sheetText);
-      } catch (err) {
-         console.error('Error in Google Sheets block:', err);
-      }
-    }
-
     const META_ACCESS_TOKEN = process.env.META_ACCESS_TOKEN;
     const META_PIXEL_ID = process.env.META_PIXEL_ID || '2963831520554824'; // Fallback to hardcoded ID to ensure deduplication if not set in ENVs
     const META_TEST_CODE = process.env.META_TEST_CODE;
